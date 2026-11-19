@@ -1,6 +1,6 @@
 ---
 title: "Autoscaling LLM Inference on Kubernetes: Why CPU Fails and Queue Depth Works"
-date: 2026-10-13T02:15:00+08:00
+date: 2026-11-14T09:00:00+08:00
 draft: false
 author: "Vishnu"
 description: "A simple, diagram-first guide to autoscaling vLLM on Kubernetes: why CPU and GPU utilization mislead the HPA, how to scale on queue depth with KEDA and Prometheus, and how to survive slow GPU cold starts."

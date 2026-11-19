@@ -1,6 +1,6 @@
 ---
 title: "LLM Inference Metrics, Simply: TTFT, TPOT, Throughput, and Goodput"
-date: 2026-10-13T02:10:00+08:00
+date: 2026-11-13T09:00:00+08:00
 draft: false
 author: "Vishnu"
 description: "A simple, diagram-first guide to reading LLM serving numbers: what TTFT, TPOT, ITL, throughput, percentiles, and goodput measure, how they trade off, and a 40-line script to measure them on any OpenAI-compatible endpoint."

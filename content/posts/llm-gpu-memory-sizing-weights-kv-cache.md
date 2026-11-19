@@ -1,6 +1,6 @@
 ---
 title: "How Much GPU Memory Does an LLM Need? Weights, KV Cache, and Headroom"
-date: 2026-10-13T02:20:00+08:00
+date: 2026-11-15T09:00:00+08:00
 draft: false
 author: "Vishnu"
 description: "A simple, diagram-first guide to sizing a GPU for LLM serving: how big the weights are, how much KV cache each token costs, how many concurrent users fit, and a small calculator script to check your own model."

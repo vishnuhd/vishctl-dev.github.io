@@ -1,6 +1,6 @@
 ---
 title: "Prompt Layout for Cache Hits: Put the Stable Part First"
-date: 2026-10-13T02:45:00+08:00
+date: 2026-11-18T09:00:00+08:00
 draft: false
 author: "Vishnu"
 description: "A simple, diagram-first guide to writing prompts that a prefix cache can reuse: why one early timestamp throws away the whole cache, the right order for prompt parts, how to keep chat history append-only, and a script that measures the difference."
