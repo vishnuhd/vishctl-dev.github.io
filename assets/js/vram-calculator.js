@@ -80,62 +80,96 @@
             maxCtx: 131072,
             arch: 'GQA + MoE'
         },
-        // Qwen 3
+        // Qwen 4 / 3.8 / 3.6 / 3.5 (Alibaba - 3:1 Hybrid DeltaNet + Full Attention)
         {
-            id: 'qwen-3-30b-a3b',
-            name: 'Qwen 3 30B-A3B (MoE)',
-            group: 'Qwen 3 (Alibaba)',
-            hf: 'Qwen/Qwen3-30B-A3B',
-            paramsB: 30.5,
-            activeParamsB: 3.3,
-            layers: 48,
-            attnHeads: 32,
-            kvHeads: 4,
-            headDim: 128,
-            maxCtx: 131072,
-            arch: 'GQA + MoE'
-        },
-        {
-            id: 'qwen-3-32b',
-            name: 'Qwen 3 32B (Dense)',
-            group: 'Qwen 3 (Alibaba)',
-            hf: 'Qwen/Qwen3-32B',
-            paramsB: 32.8,
-            activeParamsB: 32.8,
+            id: 'qwen-3.8-27b',
+            name: 'Qwen 3.8 27B (Dense, Hybrid)',
+            group: 'Qwen 4 / 3.8 / 3.6 (Alibaba)',
+            hf: 'Qwen/Qwen3.8-27B',
+            paramsB: 27.0,
+            activeParamsB: 27.0,
             layers: 64,
-            attnHeads: 64,
-            kvHeads: 8,
-            headDim: 128,
-            maxCtx: 131072,
-            arch: 'GQA'
+            fullAttnLayers: 16, // full_attention_interval: 4 (3:1 DeltaNet)
+            attnHeads: 24,
+            kvHeads: 4,
+            headDim: 256,
+            maxCtx: 262144,
+            arch: 'DeltaNet 3:1'
         },
         {
-            id: 'qwen-3-235b-a22b',
-            name: 'Qwen 3 235B-A22B (MoE)',
-            group: 'Qwen 3 (Alibaba)',
-            hf: 'Qwen/Qwen3-235B-A22B',
-            paramsB: 235.0,
-            activeParamsB: 22.0,
-            layers: 94,
+            id: 'qwen-3.8-flash-next',
+            name: 'Qwen 3.8 Flash-Next (MoE, Hybrid)',
+            group: 'Qwen 4 / 3.8 / 3.6 (Alibaba)',
+            hf: 'Qwen/Qwen3.8-Flash-Next',
+            paramsB: 80.0,
+            activeParamsB: 6.0,
+            layers: 48,
+            fullAttnLayers: 12,
+            attnHeads: 32,
+            kvHeads: 2,
+            headDim: 256,
+            maxCtx: 262144,
+            arch: 'DeltaNet 3:1 + MoE'
+        },
+        {
+            id: 'qwen-4-max-2.4t',
+            name: 'Qwen 4 Max / 3.8 2.4T-A95B (MoE)',
+            group: 'Qwen 4 / 3.8 / 3.6 (Alibaba)',
+            hf: 'Qwen/Qwen3.8-2.4T-A95B',
+            paramsB: 2400.0,
+            activeParamsB: 95.0,
+            layers: 96,
+            fullAttnLayers: 24,
             attnHeads: 64,
             kvHeads: 4,
-            headDim: 128,
-            maxCtx: 131072,
-            arch: 'GQA + MoE'
+            headDim: 256,
+            maxCtx: 262144,
+            arch: 'DeltaNet 3:1 + MoE'
         },
         {
-            id: 'qwen-3-coder-480b',
-            name: 'Qwen 3 Coder 480B-A35B (MoE)',
-            group: 'Qwen 3 (Alibaba)',
-            hf: 'Qwen/Qwen3-Coder-480B-A35B-Instruct',
-            paramsB: 480.0,
-            activeParamsB: 35.0,
-            layers: 62,
-            attnHeads: 96,
-            kvHeads: 8,
-            headDim: 128,
+            id: 'qwen-3.6-35b-a3b',
+            name: 'Qwen 3.6 35B-A3B (MoE, Hybrid)',
+            group: 'Qwen 4 / 3.8 / 3.6 (Alibaba)',
+            hf: 'Qwen/Qwen3.6-35B-A3B',
+            paramsB: 35.0,
+            activeParamsB: 3.0,
+            layers: 40,
+            fullAttnLayers: 10,
+            attnHeads: 16,
+            kvHeads: 2,
+            headDim: 256,
             maxCtx: 262144,
-            arch: 'GQA + MoE'
+            arch: 'DeltaNet 3:1 + MoE'
+        },
+        {
+            id: 'qwen-3.5-122b-a10b',
+            name: 'Qwen 3.5 122B-A10B (MoE, Hybrid)',
+            group: 'Qwen 4 / 3.8 / 3.6 (Alibaba)',
+            hf: 'Qwen/Qwen3.5-122B-A10B',
+            paramsB: 122.0,
+            activeParamsB: 10.0,
+            layers: 48,
+            fullAttnLayers: 12,
+            attnHeads: 32,
+            kvHeads: 2,
+            headDim: 256,
+            maxCtx: 262144,
+            arch: 'DeltaNet 3:1 + MoE'
+        },
+        {
+            id: 'qwen-3.5-397b-a17b',
+            name: 'Qwen 3.5 397B-A17B (MoE, Hybrid)',
+            group: 'Qwen 4 / 3.8 / 3.6 (Alibaba)',
+            hf: 'Qwen/Qwen3.5-397B-A17B',
+            paramsB: 397.0,
+            activeParamsB: 17.0,
+            layers: 60,
+            fullAttnLayers: 15,
+            attnHeads: 32,
+            kvHeads: 2,
+            headDim: 256,
+            maxCtx: 262144,
+            arch: 'DeltaNet 3:1 + MoE'
         },
         // DeepSeek & Kimi (MLA + MoE)
         {
@@ -269,12 +303,14 @@
         { id: 'mig-3g40', name: 'H100 MIG 3g.40gb', short: 'MIG 3g.40gb', vram: 40, bw: 1675, k8s: 'nvidia.com/mig-3g.40gb', group: 'MIG Slices', mig: true, apple: false },
         { id: 'rtx-5090', name: 'NVIDIA RTX 5090 32GB', short: 'RTX 5090 32GB', vram: 32, bw: 1792, k8s: 'nvidia.com/gpu', group: 'Workstation / Local', mig: false, apple: false },
         { id: 'rtx-4090', name: 'NVIDIA RTX 4090 24GB', short: 'RTX 4090 24GB', vram: 24, bw: 1008, k8s: 'nvidia.com/gpu', group: 'Workstation / Local', mig: false, apple: false },
+        { id: 'laptop-8gb', name: 'Laptop GPU 8GB (RTX 4060/4070 Mobile)', short: 'Laptop 8GB', vram: 8, bw: 256, k8s: 'nvidia.com/gpu', group: 'Workstation / Local', mig: false, apple: false },
         { id: 'm4-32', name: 'Apple M4 32GB (Unified)', short: 'Mac 32GB', vram: 32, bw: 120, k8s: null, group: 'Workstation / Local', mig: false, apple: true },
         { id: 'm4-max-128', name: 'Apple M4 Max 128GB (Unified)', short: 'Mac 128GB', vram: 128, bw: 546, k8s: null, group: 'Workstation / Local', mig: false, apple: true },
         { id: 'custom-gpu', name: 'Custom GPU (Manual VRAM)', short: 'Custom GPU', vram: 48, bw: 1000, k8s: 'nvidia.com/gpu', group: 'Custom', mig: false, apple: false }
     ];
 
     const FLEET_TARGETS = [
+        { gpuId: 'laptop-8gb', tp: 1 },
         { gpuId: 'mig-2g20', tp: 1 },
         { gpuId: 'mig-3g40', tp: 1 },
         { gpuId: 'l4-24', tp: 1 },
@@ -307,8 +343,8 @@
             ctx: 32768, users: 24, prefixShare: 50, gpuId: 'b200-192', tp: 8, util: 0.90, overhead: 2.5
         },
         'qwen3-mac': {
-            modelId: 'qwen-3-30b-a3b', quantId: 'q4km', kvId: 'fp16',
-            ctx: 8192, users: 1, prefixShare: 0, gpuId: 'm4-32', tp: 1, util: 0.75, overhead: 1.5
+            modelId: 'qwen-3.6-35b-a3b', quantId: 'q4km', kvId: 'fp16',
+            ctx: 16384, users: 1, prefixShare: 0, gpuId: 'm4-32', tp: 1, util: 0.75, overhead: 1.5
         }
     };
 
@@ -383,6 +419,10 @@
             return model.layers * model.mlaDim * kvBytes * ctxLen;
         }
         const perLayerPerTok = 2 * model.kvHeads * model.headDim * kvBytes;
+        if (model.fullAttnLayers) {
+            // Hybrid DeltaNet + Full Attention: only full-attention layers grow KV cache with context
+            return model.fullAttnLayers * perLayerPerTok * ctxLen;
+        }
         if (model.slidingWindow && model.globalLayers) {
             const localLayers = Math.max(0, model.layers - model.globalLayers);
             const localTok = Math.min(ctxLen, model.slidingWindow);
@@ -648,6 +688,8 @@
         meta.push('<span class="vc-badge is-cyan">' + model.arch + '</span>');
         if (model.mlaDim) {
             meta.push('<span class="vc-badge">' + model.layers + 'L / MLA dim ' + model.mlaDim + '</span>');
+        } else if (model.fullAttnLayers) {
+            meta.push('<span class="vc-badge">' + model.fullAttnLayers + '/' + model.layers + ' full-attn L / ' + model.kvHeads + ' KV heads / d=' + model.headDim + '</span>');
         } else {
             meta.push('<span class="vc-badge">' + model.layers + 'L / ' + model.kvHeads + ' KV heads / d=' + model.headDim + '</span>');
         }
@@ -795,9 +837,11 @@
             '<li><strong>Weights:</strong> ' + model.paramsB + 'B params x ' + quant.bytes + ' B/param = <strong>' + fmtGb(res.weightsGb) + '</strong></li>',
             model.mlaDim
                 ? '<li><strong>KV per token (MLA compressed):</strong> ' + model.layers + ' layers x ' + model.mlaDim + ' latent dim x ' + kvType.bytes + ' B = <strong>' + Math.round(res.kvPerTokBytes).toLocaleString('en-US') + ' B/tok</strong></li>'
-                : (model.slidingWindow
-                    ? '<li><strong>KV per request (Sliding Window ' + model.slidingWindow + '):</strong> ' + model.globalLayers + ' global layers at ' + fmtInt(state.ctx) + ' tok + ' + (model.layers - model.globalLayers) + ' local layers capped at ' + Math.min(state.ctx, model.slidingWindow) + ' tok = <strong>' + fmtGb(res.kvPerReqGb) + '/req</strong></li>'
-                    : '<li><strong>KV per token (GQA/MHA):</strong> 2 x ' + model.layers + ' layers x ' + model.kvHeads + ' KV heads x ' + model.headDim + ' head_dim x ' + kvType.bytes + ' B = <strong>' + Math.round(res.kvPerTokBytes).toLocaleString('en-US') + ' B/tok</strong></li>'),
+                : (model.fullAttnLayers
+                    ? '<li><strong>KV per token (Hybrid 3:1 DeltaNet):</strong> 2 x ' + model.fullAttnLayers + ' full-attn layers (of ' + model.layers + ') x ' + model.kvHeads + ' KV heads x ' + model.headDim + ' head_dim x ' + kvType.bytes + ' B = <strong>' + Math.round(res.kvPerTokBytes).toLocaleString('en-US') + ' B/tok</strong></li>'
+                    : (model.slidingWindow
+                        ? '<li><strong>KV per request (Sliding Window ' + model.slidingWindow + '):</strong> ' + model.globalLayers + ' global layers at ' + fmtInt(state.ctx) + ' tok + ' + (model.layers - model.globalLayers) + ' local layers capped at ' + Math.min(state.ctx, model.slidingWindow) + ' tok = <strong>' + fmtGb(res.kvPerReqGb) + '/req</strong></li>'
+                        : '<li><strong>KV per token (GQA/MHA):</strong> 2 x ' + model.layers + ' layers x ' + model.kvHeads + ' KV heads x ' + model.headDim + ' head_dim x ' + kvType.bytes + ' B = <strong>' + Math.round(res.kvPerTokBytes).toLocaleString('en-US') + ' B/tok</strong></li>')),
             '<li><strong>Workload KV (' + state.users + ' req x ' + fmtInt(state.ctx) + ' tok' + (state.prefixShare > 0 ? ', ' + state.prefixShare + '% shared prefix' : '') + '):</strong> <strong>' + fmtGb(res.kvNeededGb) + '</strong></li>',
             '<li><strong>Usable GPU budget:</strong> ' + res.effTp + ' x ' + gpu.vram + ' GB x ' + state.util.toFixed(2) + ' = <strong>' + fmtGb(res.usableBudgetGb) + '</strong></li>',
             '<li><strong>Available KV pool:</strong> ' + fmtGb(res.usableBudgetGb) + ' - ' + fmtGb(res.weightsGb) + ' weights - ' + fmtGb(res.overheadGb) + ' overhead = <strong>' + fmtGb(Math.max(0, res.kvPoolGb)) + '</strong></li>'
