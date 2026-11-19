@@ -68,6 +68,12 @@ enableRobotsTXT = true
   weight = 10
 
 [[menu.main]]
+  identifier = "vram-calculator"
+  name = "VRAM Calc"
+  url = "/vram-calculator/"
+  weight = 15
+
+[[menu.main]]
   identifier = "about"
   name = "About"
   url = "/about/"

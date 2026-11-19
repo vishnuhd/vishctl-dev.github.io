@@ -213,7 +213,9 @@ If the cache is your bottleneck, vLLM can also store it in 8-bit with `--kv-cach
 
 ## Try it: a sizing calculator
 
-This script does the whole calculation. It uses only the Python standard library.
+Want to test models, MIG slices, prefix caching, and multi-GPU TP interactively in your browser? Open the [Interactive LLM VRAM & KV-Cache Calculator](/vram-calculator/).
+
+If you prefer a local CLI, this script does the whole calculation using only the Python standard library.
 
 ```python
 #!/usr/bin/env python3

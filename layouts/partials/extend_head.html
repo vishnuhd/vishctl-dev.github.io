@@ -23,3 +23,8 @@
 })();
 </script>
 {{- end }}
+
+{{- if eq .Layout "vram-calculator" }}
+{{- $vramStyle := resources.Get "css/vram-calculator.css" | minify | fingerprint }}
+<link rel="stylesheet" href="{{ $vramStyle.RelPermalink }}" integrity="{{ $vramStyle.Data.Integrity }}">
+{{- end }}

@@ -1,0 +1,1060 @@
+(function () {
+    'use strict';
+
+    const MODELS = [
+        // Gemma 4 (Google)
+        {
+            id: 'gemma-4-26b-a4b',
+            name: 'Gemma 4 26B-A4B (MoE)',
+            group: 'Gemma 4 (Google)',
+            hf: 'google/gemma-4-26B-A4B-it',
+            paramsB: 25.2,
+            activeParamsB: 4.0,
+            layers: 30,
+            attnHeads: 16,
+            kvHeads: 8,
+            headDim: 256,
+            slidingWindow: 1024,
+            globalLayers: 5,
+            maxCtx: 262144,
+            arch: 'GQA + SWA + MoE'
+        },
+        {
+            id: 'gemma-4-31b',
+            name: 'Gemma 4 31B (Dense)',
+            group: 'Gemma 4 (Google)',
+            hf: 'google/gemma-4-31B-it',
+            paramsB: 30.7,
+            activeParamsB: 30.7,
+            layers: 60,
+            attnHeads: 32,
+            kvHeads: 16,
+            headDim: 256,
+            slidingWindow: 1024,
+            globalLayers: 10,
+            maxCtx: 262144,
+            arch: 'GQA + SWA'
+        },
+        {
+            id: 'gemma-4-e2b',
+            name: 'Gemma 4 E2B (Edge)',
+            group: 'Gemma 4 (Google)',
+            hf: 'google/gemma-4-E2B-it',
+            paramsB: 5.1,
+            activeParamsB: 2.3,
+            layers: 35,
+            attnHeads: 8,
+            kvHeads: 1,
+            headDim: 256,
+            slidingWindow: 1024,
+            globalLayers: 6,
+            maxCtx: 131072,
+            arch: 'MQA + SWA'
+        },
+        // OpenAI gpt-oss
+        {
+            id: 'gpt-oss-120b',
+            name: 'gpt-oss-120b (MoE)',
+            group: 'OpenAI gpt-oss',
+            hf: 'openai/gpt-oss-120b',
+            paramsB: 117.0,
+            activeParamsB: 5.1,
+            layers: 36,
+            attnHeads: 64,
+            kvHeads: 8,
+            headDim: 64,
+            maxCtx: 131072,
+            arch: 'GQA + MoE'
+        },
+        {
+            id: 'gpt-oss-20b',
+            name: 'gpt-oss-20b (MoE)',
+            group: 'OpenAI gpt-oss',
+            hf: 'openai/gpt-oss-20b',
+            paramsB: 21.0,
+            activeParamsB: 3.6,
+            layers: 24,
+            attnHeads: 64,
+            kvHeads: 8,
+            headDim: 64,
+            maxCtx: 131072,
+            arch: 'GQA + MoE'
+        },
+        // Qwen 3
+        {
+            id: 'qwen-3-30b-a3b',
+            name: 'Qwen 3 30B-A3B (MoE)',
+            group: 'Qwen 3 (Alibaba)',
+            hf: 'Qwen/Qwen3-30B-A3B',
+            paramsB: 30.5,
+            activeParamsB: 3.3,
+            layers: 48,
+            attnHeads: 32,
+            kvHeads: 4,
+            headDim: 128,
+            maxCtx: 131072,
+            arch: 'GQA + MoE'
+        },
+        {
+            id: 'qwen-3-32b',
+            name: 'Qwen 3 32B (Dense)',
+            group: 'Qwen 3 (Alibaba)',
+            hf: 'Qwen/Qwen3-32B',
+            paramsB: 32.8,
+            activeParamsB: 32.8,
+            layers: 64,
+            attnHeads: 64,
+            kvHeads: 8,
+            headDim: 128,
+            maxCtx: 131072,
+            arch: 'GQA'
+        },
+        {
+            id: 'qwen-3-235b-a22b',
+            name: 'Qwen 3 235B-A22B (MoE)',
+            group: 'Qwen 3 (Alibaba)',
+            hf: 'Qwen/Qwen3-235B-A22B',
+            paramsB: 235.0,
+            activeParamsB: 22.0,
+            layers: 94,
+            attnHeads: 64,
+            kvHeads: 4,
+            headDim: 128,
+            maxCtx: 131072,
+            arch: 'GQA + MoE'
+        },
+        {
+            id: 'qwen-3-coder-480b',
+            name: 'Qwen 3 Coder 480B-A35B (MoE)',
+            group: 'Qwen 3 (Alibaba)',
+            hf: 'Qwen/Qwen3-Coder-480B-A35B-Instruct',
+            paramsB: 480.0,
+            activeParamsB: 35.0,
+            layers: 62,
+            attnHeads: 96,
+            kvHeads: 8,
+            headDim: 128,
+            maxCtx: 262144,
+            arch: 'GQA + MoE'
+        },
+        // DeepSeek & Kimi (MLA + MoE)
+        {
+            id: 'deepseek-v3.2-671b',
+            name: 'DeepSeek-V3.2 / R1 671B (MLA + MoE)',
+            group: 'DeepSeek & Kimi (MLA)',
+            hf: 'deepseek-ai/DeepSeek-V3.2',
+            paramsB: 671.0,
+            activeParamsB: 37.0,
+            layers: 61,
+            attnHeads: 128,
+            kvHeads: 128,
+            headDim: 128,
+            mlaDim: 576, // kv_lora_rank (512) + qk_rope_head_dim (64)
+            maxCtx: 131072,
+            arch: 'MLA + MoE'
+        },
+        {
+            id: 'kimi-k2-1t',
+            name: 'Kimi K2 1T-A32B (MLA + MoE)',
+            group: 'DeepSeek & Kimi (MLA)',
+            hf: 'moonshotai/Kimi-K2-Instruct',
+            paramsB: 1000.0,
+            activeParamsB: 32.0,
+            layers: 61,
+            attnHeads: 64,
+            kvHeads: 64,
+            headDim: 128,
+            mlaDim: 576, // kv_lora_rank (512) + qk_rope_head_dim (64)
+            maxCtx: 131072,
+            arch: 'MLA + MoE'
+        },
+        // Llama 4 & 3 (Meta)
+        {
+            id: 'llama-4-scout',
+            name: 'Llama 4 Scout 109B-A17B (MoE)',
+            group: 'Llama 4 & 3 (Meta)',
+            hf: 'meta-llama/Llama-4-Scout-17B-16E-Instruct',
+            paramsB: 109.0,
+            activeParamsB: 17.0,
+            layers: 48,
+            attnHeads: 40,
+            kvHeads: 8,
+            headDim: 128,
+            maxCtx: 131072,
+            arch: 'GQA + MoE'
+        },
+        {
+            id: 'llama-4-maverick',
+            name: 'Llama 4 Maverick 400B-A17B (MoE)',
+            group: 'Llama 4 & 3 (Meta)',
+            hf: 'meta-llama/Llama-4-Maverick-17B-128E-Instruct',
+            paramsB: 400.0,
+            activeParamsB: 17.0,
+            layers: 48,
+            attnHeads: 40,
+            kvHeads: 8,
+            headDim: 128,
+            maxCtx: 131072,
+            arch: 'GQA + MoE'
+        },
+        {
+            id: 'llama-3.3-70b',
+            name: 'Llama 3.3 70B Instruct',
+            group: 'Llama 4 & 3 (Meta)',
+            hf: 'meta-llama/Llama-3.3-70B-Instruct',
+            paramsB: 70.6,
+            activeParamsB: 70.6,
+            layers: 80,
+            attnHeads: 64,
+            kvHeads: 8,
+            headDim: 128,
+            maxCtx: 131072,
+            arch: 'GQA'
+        },
+        {
+            id: 'llama-3.1-8b',
+            name: 'Llama 3.1 8B Instruct',
+            group: 'Llama 4 & 3 (Meta)',
+            hf: 'meta-llama/Llama-3.1-8B-Instruct',
+            paramsB: 8.03,
+            activeParamsB: 8.03,
+            layers: 32,
+            attnHeads: 32,
+            kvHeads: 8,
+            headDim: 128,
+            maxCtx: 131072,
+            arch: 'GQA'
+        },
+        // Custom
+        {
+            id: 'custom',
+            name: 'Custom Model (or paste config.json)',
+            group: 'Custom',
+            hf: 'org/your-model',
+            paramsB: 30.0,
+            activeParamsB: 30.0,
+            layers: 48,
+            attnHeads: 32,
+            kvHeads: 8,
+            headDim: 128,
+            maxCtx: 131072,
+            arch: 'Custom'
+        }
+    ];
+
+    const QUANTS = [
+        { id: 'fp16', label: 'BF16 / FP16', bytes: 2.0, vllmFlag: '' },
+        { id: 'fp8', label: 'FP8 / INT8', bytes: 1.0, vllmFlag: '--quantization fp8' },
+        { id: 'awq4', label: '4-bit (AWQ/MXFP4)', bytes: 0.55, vllmFlag: '--quantization awq' },
+        { id: 'q4km', label: 'GGUF Q4_K_M', bytes: 0.60, vllmFlag: '' },
+        { id: 'fp32', label: 'FP32', bytes: 4.0, vllmFlag: '--dtype float32' }
+    ];
+
+    const KV_TYPES = [
+        { id: 'fp16', label: 'FP16 / BF16 (2 B)', bytes: 2.0, vllmFlag: '' },
+        { id: 'fp8', label: 'FP8 (1 B)', bytes: 1.0, vllmFlag: '--kv-cache-dtype fp8' }
+    ];
+
+    const GPUS = [
+        { id: 'h100-80', name: 'NVIDIA H100 80GB SXM', short: 'H100 80GB', vram: 80, bw: 3350, k8s: 'nvidia.com/gpu', group: 'Data Center', mig: false, apple: false },
+        { id: 'h200-141', name: 'NVIDIA H200 141GB', short: 'H200 141GB', vram: 141, bw: 4800, k8s: 'nvidia.com/gpu', group: 'Data Center', mig: false, apple: false },
+        { id: 'b200-192', name: 'NVIDIA B200 192GB', short: 'B200 192GB', vram: 192, bw: 8000, k8s: 'nvidia.com/gpu', group: 'Data Center', mig: false, apple: false },
+        { id: 'a100-80', name: 'NVIDIA A100 80GB SXM', short: 'A100 80GB', vram: 80, bw: 2039, k8s: 'nvidia.com/gpu', group: 'Data Center', mig: false, apple: false },
+        { id: 'a100-40', name: 'NVIDIA A100 40GB', short: 'A100 40GB', vram: 40, bw: 1555, k8s: 'nvidia.com/gpu', group: 'Data Center', mig: false, apple: false },
+        { id: 'l40s-48', name: 'NVIDIA L40S 48GB', short: 'L40S 48GB', vram: 48, bw: 864, k8s: 'nvidia.com/gpu', group: 'Data Center', mig: false, apple: false },
+        { id: 'l4-24', name: 'NVIDIA L4 24GB', short: 'L4 24GB', vram: 24, bw: 300, k8s: 'nvidia.com/gpu', group: 'Data Center', mig: false, apple: false },
+        { id: 'a10g-24', name: 'NVIDIA A10G 24GB', short: 'A10G 24GB', vram: 24, bw: 600, k8s: 'nvidia.com/gpu', group: 'Data Center', mig: false, apple: false },
+        { id: 'mig-1g10', name: 'H100 MIG 1g.10gb', short: 'MIG 1g.10gb', vram: 10, bw: 420, k8s: 'nvidia.com/mig-1g.10gb', group: 'MIG Slices', mig: true, apple: false },
+        { id: 'mig-2g20', name: 'H100 MIG 2g.20gb', short: 'MIG 2g.20gb', vram: 20, bw: 840, k8s: 'nvidia.com/mig-2g.20gb', group: 'MIG Slices', mig: true, apple: false },
+        { id: 'mig-3g40', name: 'H100 MIG 3g.40gb', short: 'MIG 3g.40gb', vram: 40, bw: 1675, k8s: 'nvidia.com/mig-3g.40gb', group: 'MIG Slices', mig: true, apple: false },
+        { id: 'rtx-5090', name: 'NVIDIA RTX 5090 32GB', short: 'RTX 5090 32GB', vram: 32, bw: 1792, k8s: 'nvidia.com/gpu', group: 'Workstation / Local', mig: false, apple: false },
+        { id: 'rtx-4090', name: 'NVIDIA RTX 4090 24GB', short: 'RTX 4090 24GB', vram: 24, bw: 1008, k8s: 'nvidia.com/gpu', group: 'Workstation / Local', mig: false, apple: false },
+        { id: 'm4-32', name: 'Apple M4 32GB (Unified)', short: 'Mac 32GB', vram: 32, bw: 120, k8s: null, group: 'Workstation / Local', mig: false, apple: true },
+        { id: 'm4-max-128', name: 'Apple M4 Max 128GB (Unified)', short: 'Mac 128GB', vram: 128, bw: 546, k8s: null, group: 'Workstation / Local', mig: false, apple: true },
+        { id: 'custom-gpu', name: 'Custom GPU (Manual VRAM)', short: 'Custom GPU', vram: 48, bw: 1000, k8s: 'nvidia.com/gpu', group: 'Custom', mig: false, apple: false }
+    ];
+
+    const FLEET_TARGETS = [
+        { gpuId: 'mig-2g20', tp: 1 },
+        { gpuId: 'mig-3g40', tp: 1 },
+        { gpuId: 'l4-24', tp: 1 },
+        { gpuId: 'rtx-5090', tp: 1 },
+        { gpuId: 'l40s-48', tp: 1 },
+        { gpuId: 'h100-80', tp: 1 },
+        { gpuId: 'h100-80', tp: 2 },
+        { gpuId: 'h100-80', tp: 4 },
+        { gpuId: 'h100-80', tp: 8 },
+        { gpuId: 'h200-141', tp: 1 },
+        { gpuId: 'h200-141', tp: 8 },
+        { gpuId: 'm4-32', tp: 1 }
+    ];
+
+    const SCENARIOS = {
+        'gemma4-moe': {
+            modelId: 'gemma-4-26b-a4b', quantId: 'fp8', kvId: 'fp16',
+            ctx: 16384, users: 16, prefixShare: 20, gpuId: 'l40s-48', tp: 1, util: 0.90, overhead: 2.0
+        },
+        'gpt-oss-120b': {
+            modelId: 'gpt-oss-120b', quantId: 'awq4', kvId: 'fp8',
+            ctx: 16384, users: 8, prefixShare: 30, gpuId: 'h100-80', tp: 1, util: 0.90, overhead: 2.0
+        },
+        'llama4-scout': {
+            modelId: 'llama-4-scout', quantId: 'fp8', kvId: 'fp8',
+            ctx: 16384, users: 24, prefixShare: 40, gpuId: 'h100-80', tp: 2, util: 0.90, overhead: 2.0
+        },
+        'kimi-k2': {
+            modelId: 'kimi-k2-1t', quantId: 'fp8', kvId: 'fp8',
+            ctx: 32768, users: 24, prefixShare: 50, gpuId: 'b200-192', tp: 8, util: 0.90, overhead: 2.5
+        },
+        'qwen3-mac': {
+            modelId: 'qwen-3-30b-a3b', quantId: 'q4km', kvId: 'fp16',
+            ctx: 8192, users: 1, prefixShare: 0, gpuId: 'm4-32', tp: 1, util: 0.75, overhead: 1.5
+        }
+    };
+
+    const TP_EFFICIENCY = { 1: 1.0, 2: 0.92, 4: 0.85, 8: 0.78 };
+    const GB = 1e9;
+
+    const state = {
+        modelId: 'gemma-4-26b-a4b',
+        quantId: 'fp8',
+        kvId: 'fp16',
+        ctx: 16384,
+        users: 16,
+        prefixShare: 20,
+        gpuId: 'l40s-48',
+        manualVram: 48,
+        manualBw: 864,
+        tp: 1,
+        util: 0.90,
+        overhead: 2.0,
+        cmdTab: 'vllm',
+        custom: {
+            paramsB: 30.0,
+            activeParamsB: 30.0,
+            layers: 48,
+            kvHeads: 8,
+            headDim: 128,
+            maxCtx: 131072
+        }
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function getModel() {
+        const base = MODELS.find((m) => m.id === state.modelId) || MODELS[0];
+        if (base.id !== 'custom') return base;
+        return Object.assign({}, base, {
+            paramsB: Math.max(0.1, Number(state.custom.paramsB) || 8),
+            activeParamsB: Math.max(0.1, Number(state.custom.activeParamsB) || Number(state.custom.paramsB) || 8),
+            layers: Math.max(1, Math.round(Number(state.custom.layers) || 32)),
+            kvHeads: Math.max(1, Math.round(Number(state.custom.kvHeads) || 8)),
+            headDim: Math.max(16, Math.round(Number(state.custom.headDim) || 128)),
+            maxCtx: Math.max(512, Math.round(Number(state.custom.maxCtx) || 65536))
+        });
+    }
+
+    function getQuant() {
+        return QUANTS.find((q) => q.id === state.quantId) || QUANTS[0];
+    }
+
+    function getKvType() {
+        return KV_TYPES.find((k) => k.id === state.kvId) || KV_TYPES[0];
+    }
+
+    function getGpu(gpuId) {
+        const id = gpuId || state.gpuId;
+        const base = GPUS.find((g) => g.id === id) || GPUS[0];
+        if (id === 'custom-gpu') {
+            const vram = Math.max(1, Number(state.manualVram) || 48);
+            const bw = Math.max(50, Number(state.manualBw) || 1000);
+            return Object.assign({}, base, {
+                vram: vram,
+                bw: bw,
+                short: 'Custom ' + vram + 'GB',
+                name: 'Custom GPU (' + vram + ' GB)'
+            });
+        }
+        return base;
+    }
+
+    function kvBytesForRequest(model, kvBytes, ctxLen) {
+        if (model.mlaDim) {
+            return model.layers * model.mlaDim * kvBytes * ctxLen;
+        }
+        const perLayerPerTok = 2 * model.kvHeads * model.headDim * kvBytes;
+        if (model.slidingWindow && model.globalLayers) {
+            const localLayers = Math.max(0, model.layers - model.globalLayers);
+            const localTok = Math.min(ctxLen, model.slidingWindow);
+            return perLayerPerTok * (model.globalLayers * ctxLen + localLayers * localTok);
+        }
+        return model.layers * perLayerPerTok * ctxLen;
+    }
+
+    function kvBytesForWorkload(model, kvBytes, ctxLen, users, prefixSharePct) {
+        const p = Math.min(0.95, Math.max(0, prefixSharePct / 100));
+        if (users <= 1 || p === 0) {
+            return kvBytesForRequest(model, kvBytes, ctxLen) * users;
+        }
+        const sharedLen = Math.round(ctxLen * p);
+        const fullReq = kvBytesForRequest(model, kvBytes, ctxLen);
+        const sharedPrefix = kvBytesForRequest(model, kvBytes, sharedLen);
+        const uniqueSuffix = Math.max(0, fullReq - sharedPrefix);
+        return sharedPrefix + users * uniqueSuffix;
+    }
+
+    function maxUsersForPool(model, kvBytes, poolBytes, ctxLen, prefixSharePct) {
+        if (poolBytes <= 0) return 0;
+        const fullReq = kvBytesForRequest(model, kvBytes, ctxLen);
+        if (fullReq <= 0 || poolBytes < fullReq) return 0;
+        const p = Math.min(0.95, Math.max(0, prefixSharePct / 100));
+        if (p === 0) return Math.floor(poolBytes / fullReq);
+        const sharedPrefix = kvBytesForRequest(model, kvBytes, Math.round(ctxLen * p));
+        const uniqueSuffix = Math.max(1, fullReq - sharedPrefix);
+        return 1 + Math.floor((poolBytes - fullReq) / uniqueSuffix);
+    }
+
+    function evaluateTarget(model, quant, kvType, gpu, tp, ctx, users, prefixShare, util, overheadPerGpu) {
+        const effTp = (gpu.mig || gpu.apple) ? 1 : tp;
+        const totalVramGb = gpu.vram * effTp;
+        const usableBudgetGb = totalVramGb * util;
+        const reservedGb = totalVramGb - usableBudgetGb;
+        const weightsGb = model.paramsB * quant.bytes;
+        const overheadGb = overheadPerGpu * effTp;
+        const kvPerReqBytes = kvBytesForRequest(model, kvType.bytes, ctx);
+        const kvPerTokBytes = kvPerReqBytes / Math.max(1, ctx);
+        const kvNeededGb = kvBytesForWorkload(model, kvType.bytes, ctx, users, prefixShare) / GB;
+        const kvPoolGb = usableBudgetGb - weightsGb - overheadGb;
+        const requiredGb = weightsGb + kvNeededGb + overheadGb;
+        const headroomGb = usableBudgetGb - requiredGb;
+        const maxUsers = maxUsersForPool(model, kvType.bytes, kvPoolGb * GB, ctx, prefixShare);
+        const maxTokensPool = kvPoolGb > 0 ? Math.floor((kvPoolGb * GB) / Math.max(1, kvPerTokBytes)) : 0;
+
+        const activeWeightsGb = (model.activeParamsB || model.paramsB) * quant.bytes;
+        const effBw = gpu.bw * effTp * (TP_EFFICIENCY[effTp] || 0.78);
+        const singleReqKvGb = kvPerReqBytes / GB;
+        const decodeTokPerSec = effBw / Math.max(0.1, activeWeightsGb + singleReqKvGb);
+
+        let status = 'fit';
+        if (kvPoolGb <= 0) {
+            status = 'oom-weights';
+        } else if (kvNeededGb > kvPoolGb) {
+            status = 'oom-kv';
+        } else if (headroomGb / usableBudgetGb < 0.1) {
+            status = 'tight';
+        }
+
+        return {
+            effTp,
+            totalVramGb,
+            usableBudgetGb,
+            reservedGb,
+            weightsGb,
+            overheadGb,
+            kvPerTokBytes,
+            kvPerReqGb: singleReqKvGb,
+            kvNeededGb,
+            kvPoolGb,
+            requiredGb,
+            headroomGb,
+            maxUsers,
+            maxTokensPool,
+            decodeTokPerSec,
+            status
+        };
+    }
+
+    function fmtGb(n) {
+        if (!Number.isFinite(n)) return '0 GB';
+        if (Math.abs(n) >= 100) return n.toFixed(0) + ' GB';
+        if (Math.abs(n) >= 10) return n.toFixed(1) + ' GB';
+        return n.toFixed(2) + ' GB';
+    }
+
+    function fmtInt(n) {
+        return Math.max(0, Math.floor(n)).toLocaleString('en-US');
+    }
+
+    function fmtCtx(n) {
+        if (n >= 1024 && n % 1024 === 0) return (n / 1024) + 'k';
+        return fmtInt(n);
+    }
+
+    function buildVllmCommand(model, quant, kvType, gpu, res) {
+        const lines = [
+            'vllm serve ' + model.hf + ' \\'
+        ];
+        if (res.effTp > 1) {
+            lines.push('  --tensor-parallel-size ' + res.effTp + ' \\');
+        }
+        if (quant.vllmFlag) {
+            lines.push('  ' + quant.vllmFlag + ' \\');
+        }
+        if (kvType.vllmFlag) {
+            lines.push('  ' + kvType.vllmFlag + ' \\');
+        }
+        lines.push('  --max-model-len ' + state.ctx + ' \\');
+        lines.push('  --gpu-memory-utilization ' + state.util.toFixed(2) + ' \\');
+        if (state.prefixShare > 0) {
+            lines.push('  --enable-prefix-caching \\');
+        }
+        lines.push('  --max-num-seqs ' + Math.max(1, Math.min(state.users, Math.max(1, res.maxUsers))));
+
+        if (gpu.apple) {
+            return '# Note: vLLM targets NVIDIA/AMD GPUs. On Apple Silicon, use MLX or llama.cpp:\n' +
+                'mlx_lm.server --model ' + model.hf + ' --port 8080\n\n' +
+                '# Equivalent Linux GPU vLLM flags:\n' + lines.join('\n');
+        }
+        return lines.join('\n');
+    }
+
+    function buildK8sYaml(model, gpu, res) {
+        const resourceName = gpu.k8s || 'nvidia.com/gpu';
+        const gpuCount = gpu.mig ? 1 : res.effTp;
+        const shmGi = Math.max(4, Math.min(32, Math.ceil(res.weightsGb * 0.25)));
+        return [
+            'apiVersion: apps/v1',
+            'kind: Deployment',
+            'metadata:',
+            '  name: vllm-' + model.id.replace(/[^a-z0-9-]/g, '-'),
+            'spec:',
+            '  replicas: 1',
+            '  template:',
+            '    spec:',
+            '      containers:',
+            '        - name: vllm',
+            '          image: vllm/vllm-openai:latest',
+            '          resources:',
+            '            limits:',
+            '              ' + resourceName + ': "' + gpuCount + '"',
+            '              memory: "' + Math.max(16, Math.ceil(res.weightsGb * 1.4)) + 'Gi"',
+            '            requests:',
+            '              ' + resourceName + ': "' + gpuCount + '"',
+            '          volumeMounts:',
+            '            - name: dshm',
+            '              mountPath: /dev/shm',
+            '      volumes:',
+            '        - name: dshm',
+            '          emptyDir:',
+            '            medium: Memory',
+            '            sizeLimit: ' + shmGi + 'Gi'
+        ].join('\n');
+    }
+
+    function populateSelects() {
+        const modelSel = $('vc-model');
+        modelSel.innerHTML = '';
+        const modelGroups = {};
+        MODELS.forEach((m) => {
+            if (!modelGroups[m.group]) modelGroups[m.group] = [];
+            modelGroups[m.group].push(m);
+        });
+        Object.keys(modelGroups).forEach((grp) => {
+            const og = document.createElement('optgroup');
+            og.label = grp;
+            modelGroups[grp].forEach((m) => {
+                const opt = document.createElement('option');
+                opt.value = m.id;
+                opt.textContent = m.name;
+                og.appendChild(opt);
+            });
+            modelSel.appendChild(og);
+        });
+
+        const gpuSel = $('vc-gpu');
+        gpuSel.innerHTML = '';
+        const gpuGroups = {};
+        GPUS.forEach((g) => {
+            if (!gpuGroups[g.group]) gpuGroups[g.group] = [];
+            gpuGroups[g.group].push(g);
+        });
+        Object.keys(gpuGroups).forEach((grp) => {
+            const og = document.createElement('optgroup');
+            og.label = grp;
+            gpuGroups[grp].forEach((g) => {
+                const opt = document.createElement('option');
+                opt.value = g.id;
+                opt.textContent = g.id === 'custom-gpu' ? g.name : (g.name + ' (' + g.vram + ' GB)');
+                og.appendChild(opt);
+            });
+            gpuSel.appendChild(og);
+        });
+    }
+
+    function syncControlsFromState() {
+        $('vc-model').value = state.modelId;
+        $('vc-gpu').value = state.gpuId;
+        const g = getGpu();
+        $('vc-manual-vram').value = String(g.vram);
+        $('vc-manual-bw').value = String(g.bw);
+
+        $('vc-ctx').value = String(state.ctx);
+        $('vc-users').value = String(state.users);
+        $('vc-prefix').value = String(state.prefixShare);
+        $('vc-util').value = String(Math.round(state.util * 100));
+        $('vc-overhead').value = String(state.overhead);
+
+        $('vc-custom-params').value = String(state.custom.paramsB);
+        $('vc-custom-active').value = String(state.custom.activeParamsB);
+        $('vc-custom-layers').value = String(state.custom.layers);
+        $('vc-custom-kvheads').value = String(state.custom.kvHeads);
+        $('vc-custom-headdim').value = String(state.custom.headDim);
+
+        document.querySelectorAll('[data-quant]').forEach((el) => {
+            el.classList.toggle('is-active', el.dataset.quant === state.quantId);
+        });
+        document.querySelectorAll('[data-kv]').forEach((el) => {
+            el.classList.toggle('is-active', el.dataset.kv === state.kvId);
+        });
+        document.querySelectorAll('[data-tp]').forEach((el) => {
+            el.classList.toggle('is-active', Number(el.dataset.tp) === state.tp);
+        });
+        document.querySelectorAll('[data-cmd-tab]').forEach((el) => {
+            el.classList.toggle('is-active', el.dataset.cmdTab === state.cmdTab);
+        });
+    }
+
+    function render() {
+        const model = getModel();
+        const quant = getQuant();
+        const kvType = getKvType();
+        const gpu = getGpu();
+
+        $('vc-custom-box').classList.toggle('vc-hidden', state.modelId !== 'custom');
+
+        const singleOnly = gpu.mig || gpu.apple;
+        document.querySelectorAll('[data-tp]').forEach((btn) => {
+            const v = Number(btn.dataset.tp);
+            btn.disabled = singleOnly && v > 1;
+            btn.style.opacity = btn.disabled ? '0.4' : '1';
+        });
+
+        const res = evaluateTarget(
+            model, quant, kvType, gpu, state.tp,
+            state.ctx, state.users, state.prefixShare, state.util, state.overhead
+        );
+
+        $('vc-ctx-val').textContent = fmtInt(state.ctx) + ' tokens';
+        $('vc-users-val').textContent = fmtInt(state.users) + (state.users === 1 ? ' request' : ' requests');
+        $('vc-prefix-val').textContent = state.prefixShare + '% shared';
+        $('vc-util-val').textContent = state.util.toFixed(2) + ' (' + fmtGb(res.usableBudgetGb) + ')';
+        $('vc-overhead-val').textContent = state.overhead.toFixed(1) + ' GB / GPU';
+
+        const meta = [];
+        meta.push('<span class="vc-badge is-violet">' + model.paramsB + 'B total</span>');
+        if (model.activeParamsB && model.activeParamsB < model.paramsB) {
+            meta.push('<span class="vc-badge is-amber">' + model.activeParamsB + 'B active (MoE)</span>');
+        }
+        meta.push('<span class="vc-badge is-cyan">' + model.arch + '</span>');
+        if (model.mlaDim) {
+            meta.push('<span class="vc-badge">' + model.layers + 'L / MLA dim ' + model.mlaDim + '</span>');
+        } else {
+            meta.push('<span class="vc-badge">' + model.layers + 'L / ' + model.kvHeads + ' KV heads / d=' + model.headDim + '</span>');
+        }
+        if (model.slidingWindow) {
+            meta.push('<span class="vc-badge">SWA ' + model.slidingWindow + ' (' + model.globalLayers + ' global L)</span>');
+        }
+        $('vc-model-meta').innerHTML = meta.join('');
+
+        const verdictEl = $('vc-verdict');
+        verdictEl.className = 'vc-verdict ' + (
+            res.status === 'fit' ? 'is-fit' : res.status === 'tight' ? 'is-tight' : 'is-oom'
+        );
+        const hwLabel = (res.effTp > 1 ? res.effTp + 'x ' : '') + gpu.short;
+        if (res.status === 'fit') {
+            $('vc-verdict-tag').textContent = 'FITS WITH HEADROOM';
+            $('vc-verdict-text').textContent = hwLabel + ' handles ' + state.users + ' concurrent ' + fmtCtx(state.ctx) + '-token requests with ' + fmtGb(res.headroomGb) + ' of KV headroom left.';
+        } else if (res.status === 'tight') {
+            $('vc-verdict-tag').textContent = 'FITS (TIGHT HEADROOM)';
+            $('vc-verdict-text').textContent = hwLabel + ' fits this workload, but under 10% KV headroom remains. A small spike in prompt length will trigger preemption.';
+        } else if (res.status === 'oom-kv') {
+            $('vc-verdict-tag').textContent = 'KV CACHE OVERFLOW';
+            $('vc-verdict-text').textContent = 'Weights fit on ' + hwLabel + ', but ' + state.users + ' requests need ' + fmtGb(res.kvNeededGb) + ' of KV cache (only ' + fmtGb(res.kvPoolGb) + ' available). Max that fits: ' + fmtInt(res.maxUsers) + ' requests.';
+        } else {
+            $('vc-verdict-tag').textContent = 'OOM: WEIGHTS EXCEED BUDGET';
+            $('vc-verdict-text').textContent = 'Weights (' + fmtGb(res.weightsGb) + ') plus overhead (' + fmtGb(res.overheadGb) + ') exceed the usable ' + fmtGb(res.usableBudgetGb) + ' budget on ' + hwLabel + '. Try 4-bit/FP8 quantization or higher TP.';
+        }
+        $('vc-verdict-big').textContent = fmtGb(res.requiredGb) + ' / ' + fmtGb(res.usableBudgetGb);
+        $('vc-verdict-sub').textContent = 'Required vs. usable budget (' + fmtGb(res.totalVramGb) + ' raw VRAM)';
+
+        $('vc-kpi-weights').textContent = fmtGb(res.weightsGb);
+        $('vc-kpi-weights-sub').textContent = quant.label + ' (' + quant.bytes + ' B/param)' + (res.effTp > 1 ? ' · ' + fmtGb(res.weightsGb / res.effTp) + '/GPU' : '');
+
+        const kbPerTok = res.kvPerTokBytes / 1024;
+        $('vc-kpi-kvtok').textContent = kbPerTok >= 1024 ? (res.kvPerTokBytes / 1e6).toFixed(2) + ' MB' : kbPerTok.toFixed(1) + ' KB';
+        $('vc-kpi-kvtok-sub').textContent = fmtGb(res.kvPerReqGb) + ' per ' + fmtCtx(state.ctx) + ' req (' + kvType.id.toUpperCase() + ')';
+
+        $('vc-kpi-users').textContent = res.kvPoolGb > 0 ? fmtInt(res.maxUsers) : '0';
+        $('vc-kpi-users-sub').textContent = res.kvPoolGb > 0
+            ? fmtInt(res.maxTokensPool) + ' total KV tokens in pool'
+            : 'No KV pool left';
+
+        $('vc-kpi-speed').textContent = res.status === 'oom-weights' ? 'N/A' : '~' + Math.round(res.decodeTokPerSec) + ' tok/s';
+        $('vc-kpi-speed-sub').textContent = '1-user memory-BW ceiling (' + fmtInt(gpu.bw * res.effTp) + ' GB/s)';
+
+        const barScale = Math.max(res.totalVramGb, res.requiredGb + res.reservedGb);
+        const pct = (gb) => Math.max(0, (gb / Math.max(0.01, barScale)) * 100);
+        const overflowGb = Math.max(0, res.requiredGb - res.usableBudgetGb);
+        const kvInBudgetGb = Math.max(0, Math.min(res.kvNeededGb, Math.max(0, res.kvPoolGb)));
+        const freeHeadroomGb = Math.max(0, res.headroomGb);
+
+        const segs = [
+            { cls: 'vc-seg-weights', gb: res.weightsGb, label: 'Weights' },
+            { cls: 'vc-seg-kv', gb: overflowGb > 0 ? kvInBudgetGb : res.kvNeededGb, label: 'KV Cache' },
+            { cls: 'vc-seg-overhead', gb: res.overheadGb, label: 'Overhead' },
+            { cls: 'vc-seg-free', gb: freeHeadroomGb, label: 'Free KV' },
+            { cls: 'vc-seg-reserved', gb: res.reservedGb, label: 'Reserved' },
+            { cls: 'vc-seg-overflow', gb: overflowGb, label: 'Overflow' }
+        ];
+
+        $('vc-bar-track').innerHTML = segs
+            .filter((s) => s.gb > 0.01)
+            .map((s) => {
+                const w = pct(s.gb);
+                const text = w >= 26 ? s.label + ' ' + fmtGb(s.gb) : (w >= 12 ? fmtGb(s.gb) : '');
+                return '<div class="vc-bar-seg ' + s.cls + '" style="width:' + w.toFixed(2) + '%" title="' + s.label + ': ' + fmtGb(s.gb) + '">' + text + '</div>';
+            }).join('');
+
+        const legendItems = [
+            { color: 'var(--vc-weights)', label: 'Weights', val: fmtGb(res.weightsGb) },
+            { color: 'var(--vc-kv)', label: 'Active KV (' + state.users + ' req)', val: fmtGb(res.kvNeededGb) },
+            { color: 'var(--vc-overhead)', label: 'Runtime overhead', val: fmtGb(res.overheadGb) },
+            { color: 'var(--vc-free)', label: 'Free KV headroom', val: fmtGb(freeHeadroomGb) },
+            { color: 'var(--vc-reserved)', label: 'Unallocated (1 - util)', val: fmtGb(res.reservedGb) }
+        ];
+        if (overflowGb > 0) {
+            legendItems.push({ color: 'var(--vc-danger)', label: 'OOM overflow', val: '+' + fmtGb(overflowGb) });
+        }
+        $('vc-legend').innerHTML = legendItems.map((it) => (
+            '<div class="vc-legend-item">' +
+                '<span class="vc-legend-left"><span class="vc-dot" style="background:' + it.color + '"></span>' + it.label + '</span>' +
+                '<span class="vc-legend-val">' + it.val + '</span>' +
+            '</div>'
+        )).join('');
+
+        const ctxRows = [2048, 4096, 8192, 16384, 32768, 65536, 131072];
+        if (!ctxRows.includes(state.ctx)) {
+            ctxRows.push(state.ctx);
+            ctxRows.sort((a, b) => a - b);
+        }
+        $('vc-ctx-tbody').innerHTML = ctxRows.map((c) => {
+            const reqKv = kvBytesForRequest(model, kvType.bytes, c) / GB;
+            const maxU = maxUsersForPool(model, kvType.bytes, res.kvPoolGb * GB, c, state.prefixShare);
+            const isCur = c === state.ctx;
+            const badge = maxU === 0
+                ? '<span class="vc-badge is-red">0 (OOM)</span>'
+                : (maxU < 4 ? '<span class="vc-badge is-amber">' + fmtInt(maxU) + ' req</span>' : '<span class="vc-badge is-green">' + fmtInt(maxU) + ' req</span>');
+            return '<tr class="' + (isCur ? 'is-current' : '') + '">' +
+                '<td>' + fmtInt(c) + (isCur ? ' *' : '') + '</td>' +
+                '<td>' + fmtGb(reqKv) + '</td>' +
+                '<td>' + badge + '</td>' +
+                '<td>' + (c > model.maxCtx ? 'Over ' + fmtCtx(model.maxCtx) : 'Native OK') + '</td>' +
+            '</tr>';
+        }).join('');
+
+        $('vc-fleet-grid').innerHTML = FLEET_TARGETS.map((item) => {
+            const g = getGpu(item.gpuId);
+            const r = evaluateTarget(
+                model, quant, kvType, g, item.tp,
+                state.ctx, state.users, state.prefixShare, g.apple ? Math.min(state.util, 0.75) : state.util, state.overhead
+            );
+            const isSel = item.gpuId === state.gpuId && r.effTp === res.effTp;
+            const label = (r.effTp > 1 ? r.effTp + 'x ' : '') + g.short;
+            const fillPct = Math.min(100, (r.requiredGb / Math.max(0.1, r.usableBudgetGb)) * 100);
+            const barColor = r.status === 'fit' ? 'var(--vc-free)' : (r.status === 'tight' ? 'var(--vc-warn)' : 'var(--vc-danger)');
+            const tag = r.status === 'fit'
+                ? '<span class="vc-badge is-green">Fits</span>'
+                : (r.status === 'tight' ? '<span class="vc-badge is-amber">Tight</span>'
+                : (r.status === 'oom-kv' ? '<span class="vc-badge is-red">Max ' + fmtInt(r.maxUsers) + '</span>'
+                : '<span class="vc-badge is-red">OOM</span>'));
+            return '<button type="button" class="vc-fleet-card ' + (isSel ? 'is-selected' : '') + '" data-fleet-gpu="' + item.gpuId + '" data-fleet-tp="' + item.tp + '">' +
+                '<div class="vc-fleet-top"><span class="vc-fleet-name">' + label + '</span>' + tag + '</div>' +
+                '<div class="vc-fleet-meta">' + fmtGb(r.totalVramGb) + ' · max ' + fmtInt(r.maxUsers) + ' req · ~' + Math.round(r.decodeTokPerSec) + ' tok/s</div>' +
+                '<div class="vc-mini-bar"><span style="width:' + fillPct.toFixed(0) + '%;background:' + barColor + '"></span></div>' +
+            '</button>';
+        }).join('');
+
+        $('vc-fleet-grid').querySelectorAll('[data-fleet-gpu]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                state.gpuId = btn.dataset.fleetGpu;
+                state.tp = Number(btn.dataset.fleetTp);
+                const g = getGpu();
+                state.manualVram = g.vram;
+                state.manualBw = g.bw;
+                if (g.apple && state.util > 0.75) state.util = 0.75;
+                syncControlsFromState();
+                render();
+            });
+        });
+
+        $('vc-cmd-output').textContent = state.cmdTab === 'vllm'
+            ? buildVllmCommand(model, quant, kvType, gpu, res)
+            : buildK8sYaml(model, gpu, res);
+
+        const mathLines = [
+            '<li><strong>Weights:</strong> ' + model.paramsB + 'B params x ' + quant.bytes + ' B/param = <strong>' + fmtGb(res.weightsGb) + '</strong></li>',
+            model.mlaDim
+                ? '<li><strong>KV per token (MLA compressed):</strong> ' + model.layers + ' layers x ' + model.mlaDim + ' latent dim x ' + kvType.bytes + ' B = <strong>' + Math.round(res.kvPerTokBytes).toLocaleString('en-US') + ' B/tok</strong></li>'
+                : (model.slidingWindow
+                    ? '<li><strong>KV per request (Sliding Window ' + model.slidingWindow + '):</strong> ' + model.globalLayers + ' global layers at ' + fmtInt(state.ctx) + ' tok + ' + (model.layers - model.globalLayers) + ' local layers capped at ' + Math.min(state.ctx, model.slidingWindow) + ' tok = <strong>' + fmtGb(res.kvPerReqGb) + '/req</strong></li>'
+                    : '<li><strong>KV per token (GQA/MHA):</strong> 2 x ' + model.layers + ' layers x ' + model.kvHeads + ' KV heads x ' + model.headDim + ' head_dim x ' + kvType.bytes + ' B = <strong>' + Math.round(res.kvPerTokBytes).toLocaleString('en-US') + ' B/tok</strong></li>'),
+            '<li><strong>Workload KV (' + state.users + ' req x ' + fmtInt(state.ctx) + ' tok' + (state.prefixShare > 0 ? ', ' + state.prefixShare + '% shared prefix' : '') + '):</strong> <strong>' + fmtGb(res.kvNeededGb) + '</strong></li>',
+            '<li><strong>Usable GPU budget:</strong> ' + res.effTp + ' x ' + gpu.vram + ' GB x ' + state.util.toFixed(2) + ' = <strong>' + fmtGb(res.usableBudgetGb) + '</strong></li>',
+            '<li><strong>Available KV pool:</strong> ' + fmtGb(res.usableBudgetGb) + ' - ' + fmtGb(res.weightsGb) + ' weights - ' + fmtGb(res.overheadGb) + ' overhead = <strong>' + fmtGb(Math.max(0, res.kvPoolGb)) + '</strong></li>'
+        ];
+        $('vc-math-list').innerHTML = mathLines.join('');
+    }
+
+    function parseConfigJson(raw) {
+        const statusEl = $('vc-parse-status');
+        if (!raw.trim()) {
+            statusEl.textContent = '';
+            return;
+        }
+        try {
+            const parsed = JSON.parse(raw);
+            const cfg = parsed.text_config || parsed;
+            const layers = cfg.num_hidden_layers || cfg.n_layer;
+            const attnHeads = cfg.num_attention_heads || cfg.n_head;
+            const kvHeads = cfg.num_key_value_heads || attnHeads;
+            const hidden = cfg.hidden_size || cfg.n_embd;
+            const headDim = cfg.head_dim || (hidden && attnHeads ? Math.round(hidden / attnHeads) : 128);
+            const maxCtx = cfg.max_position_embeddings || 131072;
+            if (!layers || !kvHeads) {
+                statusEl.textContent = 'Could not find num_hidden_layers or num_key_value_heads in JSON.';
+                return;
+            }
+            state.modelId = 'custom';
+            state.custom.layers = layers;
+            state.custom.kvHeads = kvHeads;
+            state.custom.headDim = headDim;
+            state.custom.maxCtx = maxCtx;
+            syncControlsFromState();
+            render();
+            statusEl.textContent = 'Loaded ' + layers + ' layers, ' + kvHeads + ' KV heads, head_dim ' + headDim + '. Set total parameters (B) above.';
+        } catch (err) {
+            statusEl.textContent = 'Invalid JSON: ' + err.message;
+        }
+    }
+
+    function loadFromQuery() {
+        const q = new URLSearchParams(window.location.search);
+        if (q.has('m') && MODELS.some((m) => m.id === q.get('m'))) state.modelId = q.get('m');
+        if (q.has('q') && QUANTS.some((x) => x.id === q.get('q'))) state.quantId = q.get('q');
+        if (q.has('kv') && KV_TYPES.some((x) => x.id === q.get('kv'))) state.kvId = q.get('kv');
+        if (q.has('gpu') && GPUS.some((g) => g.id === q.get('gpu'))) state.gpuId = q.get('gpu');
+        if (q.has('vram')) {
+            state.gpuId = 'custom-gpu';
+            state.manualVram = Math.max(1, Number(q.get('vram')) || 48);
+        }
+        if (q.has('bw')) {
+            state.manualBw = Math.max(50, Number(q.get('bw')) || 1000);
+        }
+        if (q.has('ctx')) state.ctx = Math.max(512, Math.min(131072, Number(q.get('ctx')) || state.ctx));
+        if (q.has('u')) state.users = Math.max(1, Math.min(256, Number(q.get('u')) || state.users));
+        if (q.has('p')) state.prefixShare = Math.max(0, Math.min(90, Number(q.get('p')) || 0));
+        if (q.has('tp')) {
+            const tp = Number(q.get('tp'));
+            if ([1, 2, 4, 8].includes(tp)) state.tp = tp;
+        }
+        if (q.has('util')) state.util = Math.max(0.5, Math.min(0.98, Number(q.get('util')) || 0.9));
+    }
+
+    function buildShareUrl() {
+        const u = new URL(window.location.href);
+        u.search = '';
+        u.searchParams.set('m', state.modelId);
+        u.searchParams.set('q', state.quantId);
+        u.searchParams.set('kv', state.kvId);
+        u.searchParams.set('ctx', String(state.ctx));
+        u.searchParams.set('u', String(state.users));
+        if (state.prefixShare > 0) u.searchParams.set('p', String(state.prefixShare));
+        u.searchParams.set('gpu', state.gpuId);
+        if (state.gpuId === 'custom-gpu') {
+            u.searchParams.set('vram', String(state.manualVram));
+            u.searchParams.set('bw', String(state.manualBw));
+        }
+        if (state.tp > 1) u.searchParams.set('tp', String(state.tp));
+        if (Math.abs(state.util - 0.9) > 0.001) u.searchParams.set('util', state.util.toFixed(2));
+        return u.toString();
+    }
+
+    function copyText(text, btn, doneLabel) {
+        const orig = btn.textContent;
+        const finish = () => {
+            btn.textContent = doneLabel;
+            window.setTimeout(() => { btn.textContent = orig; }, 1600);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(finish).catch(finish);
+        } else {
+            finish();
+        }
+    }
+
+    function bindEvents() {
+        $('vc-model').addEventListener('change', (e) => {
+            state.modelId = e.target.value;
+            render();
+        });
+
+        $('vc-gpu').addEventListener('change', (e) => {
+            state.gpuId = e.target.value;
+            const g = getGpu();
+            if (state.gpuId !== 'custom-gpu') {
+                state.manualVram = g.vram;
+                state.manualBw = g.bw;
+                $('vc-manual-vram').value = String(g.vram);
+                $('vc-manual-bw').value = String(g.bw);
+            }
+            if (g.apple && state.util > 0.75) {
+                state.util = 0.75;
+                $('vc-util').value = '75';
+            }
+            render();
+        });
+
+        $('vc-manual-vram').addEventListener('input', (e) => {
+            const val = Number(e.target.value);
+            if (!Number.isFinite(val) || val <= 0) return;
+            state.manualVram = val;
+            state.gpuId = 'custom-gpu';
+            $('vc-gpu').value = 'custom-gpu';
+            render();
+        });
+
+        $('vc-manual-bw').addEventListener('input', (e) => {
+            const val = Number(e.target.value);
+            if (!Number.isFinite(val) || val <= 0) return;
+            state.manualBw = val;
+            state.gpuId = 'custom-gpu';
+            $('vc-gpu').value = 'custom-gpu';
+            render();
+        });
+
+        document.querySelectorAll('[data-quant]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                state.quantId = btn.dataset.quant;
+                syncControlsFromState();
+                render();
+            });
+        });
+
+        document.querySelectorAll('[data-kv]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                state.kvId = btn.dataset.kv;
+                syncControlsFromState();
+                render();
+            });
+        });
+
+        document.querySelectorAll('[data-tp]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                if (btn.disabled) return;
+                state.tp = Number(btn.dataset.tp);
+                syncControlsFromState();
+                render();
+            });
+        });
+
+        $('vc-ctx').addEventListener('input', (e) => {
+            state.ctx = Number(e.target.value);
+            render();
+        });
+        document.querySelectorAll('[data-ctx-preset]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                state.ctx = Number(btn.dataset.ctxPreset);
+                $('vc-ctx').value = String(state.ctx);
+                render();
+            });
+        });
+
+        $('vc-users').addEventListener('input', (e) => {
+            state.users = Number(e.target.value);
+            render();
+        });
+        document.querySelectorAll('[data-users-preset]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                state.users = Number(btn.dataset.usersPreset);
+                $('vc-users').value = String(state.users);
+                render();
+            });
+        });
+
+        $('vc-prefix').addEventListener('input', (e) => {
+            state.prefixShare = Number(e.target.value);
+            render();
+        });
+
+        $('vc-util').addEventListener('input', (e) => {
+            state.util = Number(e.target.value) / 100;
+            render();
+        });
+
+        $('vc-overhead').addEventListener('input', (e) => {
+            state.overhead = Number(e.target.value);
+            render();
+        });
+
+        ['params', 'active', 'layers', 'kvheads', 'headdim'].forEach((key) => {
+            $('vc-custom-' + key).addEventListener('input', () => {
+                state.custom.paramsB = Number($('vc-custom-params').value);
+                state.custom.activeParamsB = Number($('vc-custom-active').value);
+                state.custom.layers = Number($('vc-custom-layers').value);
+                state.custom.kvHeads = Number($('vc-custom-kvheads').value);
+                state.custom.headDim = Number($('vc-custom-headdim').value);
+                render();
+            });
+        });
+
+        $('vc-config-json').addEventListener('input', (e) => {
+            parseConfigJson(e.target.value);
+        });
+
+        document.querySelectorAll('[data-scenario]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const sc = SCENARIOS[btn.dataset.scenario];
+                if (!sc) return;
+                Object.assign(state, sc);
+                const g = getGpu();
+                state.manualVram = g.vram;
+                state.manualBw = g.bw;
+                syncControlsFromState();
+                render();
+            });
+        });
+
+        document.querySelectorAll('[data-cmd-tab]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                state.cmdTab = btn.dataset.cmdTab;
+                syncControlsFromState();
+                render();
+            });
+        });
+
+        $('vc-copy-cmd').addEventListener('click', (e) => {
+            copyText($('vc-cmd-output').textContent, e.currentTarget, 'Copied');
+        });
+
+        $('vc-share-btn').addEventListener('click', (e) => {
+            const url = buildShareUrl();
+            window.history.replaceState(null, '', url);
+            copyText(url, e.currentTarget, 'Link copied');
+        });
+    }
+
+    function init() {
+        if (!$('vc-model')) return;
+        populateSelects();
+        loadFromQuery();
+        syncControlsFromState();
+        bindEvents();
+        render();
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+    } else {
+        init();
+    }
+})();
