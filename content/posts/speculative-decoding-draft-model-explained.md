@@ -1,7 +1,7 @@
 ---
 title: "Speculative Decoding, Simply: A Small Model Guesses, the Big Model Checks"
 date: 2026-10-13T02:40:00+08:00
-draft: true
+draft: false
 author: "Vishnu"
 description: "A simple, diagram-first guide to speculative decoding: why checking tokens is cheaper than writing them, how acceptance rate decides the speedup, when it makes serving slower, and how to turn it on in vLLM."
 series: ["AI Infra"]

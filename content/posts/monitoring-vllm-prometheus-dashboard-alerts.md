@@ -1,7 +1,7 @@
 ---
 title: "Monitoring vLLM in Production: Six Panels and Four Alerts"
 date: 2026-10-13T02:35:00+08:00
-draft: true
+draft: false
 author: "Vishnu"
 description: "A simple, diagram-first guide to monitoring a vLLM deployment with Prometheus: why GPU dashboards mislead, the six panels worth building, four alerts that catch real problems, and a triage table for reading them together."
 series: ["AI Infra"]

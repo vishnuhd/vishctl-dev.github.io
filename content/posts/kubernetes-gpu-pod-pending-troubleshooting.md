@@ -1,7 +1,7 @@
 ---
 title: "Why Is My GPU Pod Pending? A Seven-Step Checklist"
 date: 2026-10-13T02:50:00+08:00
-draft: true
+draft: false
 author: "Vishnu"
 description: "A simple, diagram-first checklist for a GPU Pod stuck in Pending on Kubernetes: how to read the scheduler's message, the seven rules a node must pass, and the kubectl command that checks each one."
 series: ["AI Infra"]
