@@ -1,0 +1,21 @@
+{{- /* The guide's six numbered sections own both the order and the links. */ -}}
+{{- $guide := site.GetPage "/posts/ai-infra-series-reading-order" }}
+{{- $names := slice "Foundations" "Serving" "Caching" "GPU clusters" "Performance" "Operations" }}
+{{- $islands := slice }}
+{{- $sections := slice }}
+{{- range split $guide.RawContent "\n## " }}
+    {{- if findRE "^[1-6][.] " . }}{{ $sections = $sections | append . }}{{ end }}
+{{- end }}
+{{- range $i, $chunk := $sections }}
+    {{- $lines := split $chunk "\n" }}
+    {{- $posts := slice }}
+    {{- range findRESubmatch "\\[([^]]+)\\]\\((/posts/[^)]+)\\)" $chunk }}
+        {{- $page := site.GetPage (index . 2) }}
+        {{- if not $page }}{{ errorf "Unknown reading guide link %s" (index . 2) }}{{ end }}
+        {{- $posts = $posts | append (dict "page" $page "title" (index . 1)) }}
+    {{- end }}
+    {{- if not $posts }}{{ errorf "No posts found on island %d" $i }}{{ end }}
+    {{- $islands = $islands | append (dict "name" (index $names $i) "title" (substr (index $lines 0) 3) "intro" (index $lines 2) "posts" $posts) }}
+{{- end }}
+{{- if ne (len $islands) 6 }}{{ errorf "Expected six numbered stages in the AI Infra guide" }}{{ end }}
+{{- return $islands }}

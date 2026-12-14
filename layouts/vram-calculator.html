@@ -1,36 +1,35 @@
 {{- define "main" }}
-
-{{- partial "page_header.html" (dict "page" . "meta" "Weights + architecture-exact KV cache (GQA, MLA, MoE, sliding window) + MIG & TP sizing.") }}
-
 <div class="vram-calc">
-  <!-- Scenario Presets & Share Bar -->
-  <div class="vc-toolbar">
-    <div class="vc-presets">
-      <span class="vc-toolbar-label">Presets:</span>
-      <button type="button" class="vc-chip" data-scenario="gemma4-moe">Gemma 4 26B-A4B on L40S</button>
-      <button type="button" class="vc-chip" data-scenario="gpt-oss-120b">gpt-oss-120b on 1x H100</button>
-      <button type="button" class="vc-chip" data-scenario="llama4-scout">Llama 4 Scout on 2x H100</button>
-      <button type="button" class="vc-chip" data-scenario="kimi-k2">Kimi K2 1T on 8x B200</button>
-      <button type="button" class="vc-chip" data-scenario="qwen3-mac">Qwen 3.6 35B-A3B on Mac 32GB</button>
+  <header class="bench-head">
+    <div>
+      <h1>LLM memory calculator</h1>
+      <p>Compare the same workload across machines. Change a setting to see what fits.</p>
     </div>
-    <button type="button" class="vc-btn vc-btn-accent" id="vc-share-btn">Copy shareable link</button>
+    <div><button class="vc-btn" id="vc-reset">Reset</button> <button class="vc-btn vc-btn-accent" id="vc-share-btn">Copy link ↗</button></div>
+  </header>
+  <div class="machines" role="group" aria-label="Choose hardware">
+    {{ range slice (slice "win" "Windows PC" "8 GB VRAM + 32 GB RAM") (slice "mac" "MacBook M6 Pro" "32 GB unified memory") (slice "server" "GPU lab" "Cloud, MIG or custom") }}
+      <button type="button" data-machine="{{ index . 0 }}">
+        {{ partial "machine.html" (index . 0) }}
+        <span><strong>{{ index . 1 }}</strong><small>{{ index . 2 }}</small><b></b></span>
+      </button>
+    {{ end }}
   </div>
-
-  <!-- Two-column workspace -->
   <div class="vc-grid">
-    <!-- Left column: Inputs -->
     <div class="vc-controls">
+      <div class="vc-field" id="gpu-picker">
+        <label class="vc-label" for="vc-gpu">Hardware</label>
+        <select id="vc-gpu" class="vc-select"></select>
+      </div>
       <!-- Model & Precision -->
       <section class="vc-panel" aria-labelledby="vc-sec-model">
         <div class="vc-section-head">
-          <h2 id="vc-sec-model">1. Model &amp; Precision</h2>
-          <span class="vc-section-hint">config.json exact</span>
+          <h2 id="vc-sec-model">Model</h2>
+          <a id="model-source" class="vc-section-hint" target="_blank" rel="noopener">Model card ↗</a>
         </div>
 
         <div class="vc-field">
-          <div class="vc-field-row">
-            <label class="vc-label" for="vc-model">Model</label>
-          </div>
+          <label class="sr-only" for="vc-model">Model</label>
           <select id="vc-model" class="vc-select"></select>
           <div id="vc-model-meta" class="vc-model-meta"></div>
         </div>
@@ -56,8 +55,8 @@
         </div>
 
         <details class="vc-details">
-          <summary>Paste Hugging Face config.json (auto-fill)</summary>
-          <textarea id="vc-config-json" class="vc-textarea" placeholder='{"num_hidden_layers": 32, "num_attention_heads": 32, "num_key_value_heads": 8, "hidden_size": 4096}'></textarea>
+          <summary>Import config.json</summary>
+          <textarea id="vc-config-json" aria-label="Hugging Face configuration JSON" class="vc-textarea" placeholder='{"num_hidden_layers": 32, "num_attention_heads": 32, "num_key_value_heads": 8, "hidden_size": 4096}'></textarea>
           <div id="vc-parse-status" class="vc-parse-status"></div>
         </details>
 
@@ -66,9 +65,9 @@
             <span class="vc-label">Weight quantization</span>
           </div>
           <div class="vc-pill-group" role="group" aria-label="Weight quantization">
-            <button type="button" class="vc-pill" data-quant="fp16">BF16 / FP16</button>
-            <button type="button" class="vc-pill" data-quant="fp8">FP8 / INT8</button>
-            <button type="button" class="vc-pill" data-quant="awq4">AWQ 4-bit</button>
+            <button type="button" class="vc-pill" data-quant="fp16">FP16</button>
+            <button type="button" class="vc-pill" data-quant="fp8">8-bit</button>
+            <button type="button" class="vc-pill" data-quant="awq4">AWQ 4</button>
             <button type="button" class="vc-pill" data-quant="q4km">Q4_K_M</button>
             <button type="button" class="vc-pill" data-quant="fp32">FP32</button>
           </div>
@@ -88,8 +87,8 @@
       <!-- Workload -->
       <section class="vc-panel" aria-labelledby="vc-sec-work">
         <div class="vc-section-head">
-          <h2 id="vc-sec-work">2. Workload &amp; Prefix Cache</h2>
-          <span class="vc-section-hint">KV scales here</span>
+          <h2 id="vc-sec-work">Workload</h2>
+
         </div>
 
         <div class="vc-field">
@@ -99,10 +98,12 @@
           </div>
           <input type="range" id="vc-ctx" class="vc-range" min="512" max="131072" step="512" value="8192">
           <div class="vc-quick-row">
-            <button type="button" class="vc-chip" data-ctx-preset="2048">2k Chat</button>
-            <button type="button" class="vc-chip" data-ctx-preset="8192">8k RAG</button>
-            <button type="button" class="vc-chip" data-ctx-preset="32768">32k Doc</button>
-            <button type="button" class="vc-chip" data-ctx-preset="131072">128k Max</button>
+            <button type="button" class="vc-chip" data-ctx-preset="2048">2K</button>
+            <button type="button" class="vc-chip" data-ctx-preset="4096">4K</button>
+            <button type="button" class="vc-chip" data-ctx-preset="8192">8K</button>
+            <button type="button" class="vc-chip" data-ctx-preset="16384">16K</button>
+            <button type="button" class="vc-chip" data-ctx-preset="32768">32K</button>
+            <button type="button" class="vc-chip" data-ctx-preset="131072">128K</button>
           </div>
         </div>
 
@@ -121,6 +122,13 @@
           </div>
         </div>
 
+      </section>
+      <details class="vc-advanced" id="budget">
+        <summary>Memory budget &amp; advanced settings</summary>
+        <div class="vc-field" id="host-reserve">
+          <div class="vc-field-row"><label for="vc-host" class="vc-label">RAM for Windows and apps</label><span class="vc-val" id="vc-host-val"></span></div>
+          <input id="vc-host" type="range" class="vc-range" min="2" max="30" value="8">
+        </div>
         <div class="vc-field">
           <div class="vc-field-row">
             <label class="vc-label" for="vc-prefix">Shared prefix (APC / RadixAttention)</label>
@@ -129,20 +137,7 @@
           <input type="range" id="vc-prefix" class="vc-range" min="0" max="90" step="5" value="0">
           <p class="vc-note">When requests share a system prompt or tool definitions, prefix caching stores the shared portion once instead of duplicating it per user.</p>
         </div>
-      </section>
-
-      <!-- Hardware & vLLM Budget -->
-      <section class="vc-panel" aria-labelledby="vc-sec-hw">
-        <div class="vc-section-head">
-          <h2 id="vc-sec-hw">3. GPU, MIG &amp; Budget</h2>
-          <span class="vc-section-hint">Target hardware</span>
-        </div>
-
-        <div class="vc-field">
-          <div class="vc-field-row">
-            <label class="vc-label" for="vc-gpu">GPU / MIG / Apple Silicon</label>
-          </div>
-          <select id="vc-gpu" class="vc-select"></select>
+        <div class="vc-field" id="manual-gpu">
           <div class="vc-custom-grid" style="margin-top: 10px;">
             <label>VRAM per GPU (GB)
               <input type="number" id="vc-manual-vram" class="vc-input" min="4" max="2048" step="1" value="80">
@@ -167,7 +162,7 @@
 
         <div class="vc-field">
           <div class="vc-field-row">
-            <label class="vc-label" for="vc-util">vLLM memory utilization</label>
+            <label class="vc-label" for="vc-util">Memory budget</label>
             <span class="vc-val" id="vc-util-val">0.90</span>
           </div>
           <input type="range" id="vc-util" class="vc-range" min="50" max="98" step="1" value="90">
@@ -175,28 +170,41 @@
 
         <div class="vc-field">
           <div class="vc-field-row">
-            <label class="vc-label" for="vc-overhead">Runtime overhead (CUDA graphs + buffers)</label>
-            <span class="vc-val" id="vc-overhead-val">2.0 GB / GPU</span>
+            <label class="vc-label" for="vc-overhead">Runtime overhead per device</label>
+            <span class="vc-val" id="vc-overhead-val">2.0 GB</span>
           </div>
           <input type="range" id="vc-overhead" class="vc-range" min="0.5" max="8" step="0.5" value="2.0">
         </div>
-      </section>
+      </details>
+      <details class="vc-advanced"><summary>Load a serving example</summary>
+    <div class="vc-presets">
+      <span class="vc-toolbar-label">Presets:</span>
+      <button type="button" class="vc-chip" data-scenario="gemma4-moe">Gemma 4 26B-A4B on L40S</button>
+      <button type="button" class="vc-chip" data-scenario="gpt-oss-120b">gpt-oss-120b on 1x H100</button>
+      <button type="button" class="vc-chip" data-scenario="llama4-scout">Llama 4 Scout on 2x H100</button>
+      <button type="button" class="vc-chip" data-scenario="kimi-k2">Kimi K2 1T on 8x B200</button>
+      <button type="button" class="vc-chip" data-scenario="qwen3-mac">Qwen 3.6 35B-A3B on M6 Pro</button>
     </div>
-
-    <!-- Right column: Live results -->
-    <div class="vc-results">
-      <!-- Fit / OOM Verdict -->
-      <div id="vc-verdict" class="vc-verdict is-fit" role="status" aria-live="polite">
-        <div class="vc-verdict-main">
-          <span id="vc-verdict-tag" class="vc-verdict-tag">FITS WITH HEADROOM</span>
-          <p id="vc-verdict-text" class="vc-verdict-text"></p>
-        </div>
-        <div class="vc-verdict-num">
-          <div id="vc-verdict-big" class="vc-verdict-big"></div>
-          <div id="vc-verdict-sub" class="vc-verdict-sub"></div>
-        </div>
-      </div>
-
+      </details>
+    </div>
+    <div class="vc-results" id="vc-results">
+      <section class="memory" aria-live="polite">
+        <div class="readout-head"><span id="memory-title"></span><strong id="vc-verdict-tag"></strong></div>
+        <div class="readout"><strong id="vc-verdict-big"></strong><span id="vc-verdict-sub"></span></div>
+        <div id="memory-grid" aria-hidden="true"></div>
+        <div id="vc-legend"></div>
+        <p id="vc-verdict-text"></p>
+        <div id="host-plan"></div>
+        <details id="split-plan">
+          <summary>Plan a CPU / GPU split</summary>
+          <div class="split-head"><label for="vc-split">Weights in system RAM</label><output for="vc-split" id="split-value"></output></div>
+          <input class="vc-range" type="range" id="vc-split" min="0" max="100" value="0">
+          <div id="split-result"></div>
+          <button class="vc-chip" id="split-min">Use minimum split</button>
+          <p>Approximation for hybrid runtimes like <a href="https://github.com/ggml-org/llama.cpp">llama.cpp</a>. KV and runtime stay on the GPU in this estimate. Actual layer sizes and CPU buffers vary.</p>
+        </details>
+        <div id="vc-actions"></div>
+      </section>
       <!-- 4 KPI Cards -->
       <div class="vc-kpis">
         <div class="vc-kpi">
@@ -221,22 +229,32 @@
         </div>
       </div>
 
-      <!-- Stacked VRAM Bar -->
-      <section class="vc-panel">
-        <div class="vc-section-head">
-          <h2>VRAM Budget Breakdown</h2>
-          <span class="vc-section-hint">Decimal GB (1e9 bytes)</span>
-        </div>
-        <div class="vc-bar-wrap">
-          <div id="vc-bar-track" class="vc-bar-track" aria-label="VRAM memory allocation bar"></div>
-          <div id="vc-legend" class="vc-legend"></div>
-        </div>
-      </section>
-
+      <p class="vc-note">Estimates in decimal GB. File size, backend support and runtime allocations vary. Check memory use on the actual machine.</p>
+    </div>
+  </div>
+  <div class="bench-tabs" role="group" aria-label="Explore results">
+    <button data-panel="models">Model finder</button>
+    <button data-panel="matrix">Fit matrix</button>
+    <button data-panel="context">Context</button>
+    <button data-panel="fleet">GPU fleet</button>
+    <button data-panel="commands">Serving</button>
+    <button data-panel="math">Math</button>
+  </div>
+  <div class="bench-pages">
+    <section class="vc-panel" id="models">
+      <div class="vc-section-head"><h2>What else fits?</h2><span id="finder-count" class="vc-section-hint"></span></div>
+      <p class="vc-note">Select a model to load it. Compare GPU-only fit on Windows with unified memory on the Mac. The last column uses the GPU lab settings. All three use your current workload.</p>
+      <div class="vc-table-wrap"><table class="vc-table"><thead><tr><th>Model</th><th>Windows</th><th>MacBook</th><th id="server-name">GPU lab</th></tr></thead><tbody id="finder"></tbody></table></div>
+    </section>
+    <section class="vc-panel" id="matrix" hidden>
+      <div class="vc-section-head"><h2>Precision vs. context</h2></div>
+      <p class="vc-note">Each cell shows memory left or the shortfall for this model and request count. Select a cell to apply both settings.</p>
+      <div class="vc-table-wrap"><table class="vc-table" id="matrix-table"></table></div>
+    </section>
       <!-- Context vs Concurrency Table -->
-      <section class="vc-panel">
+      <section class="vc-panel" id="context" hidden>
         <div class="vc-section-head">
-          <h2>How Context Length Changes Concurrency</h2>
+          <h2>Context and concurrency</h2>
           <span class="vc-section-hint">Same GPU, different prompt lengths</span>
         </div>
         <div class="vc-table-wrap">
@@ -256,24 +274,25 @@
       </section>
 
       <!-- Fleet Fit Comparison -->
-      <section class="vc-panel">
+      <section class="vc-panel" id="fleet" hidden>
         <div class="vc-section-head">
-          <h2>Will It Fit Across Hardware?</h2>
+          <h2>Compare GPUs</h2>
           <span class="vc-section-hint">Click any card to switch target</span>
         </div>
         <div id="vc-fleet-grid" class="vc-fleet-grid"></div>
       </section>
 
       <!-- Ready-to-run Command Generator -->
-      <section class="vc-panel">
+      <section class="vc-panel" id="commands" hidden>
         <div class="vc-section-head">
-          <h2>Generated Serving Config</h2>
-          <span class="vc-section-hint">Synced to your sliders</span>
+          <h2>Serving templates</h2>
+          <span class="vc-section-hint">Check runtime and checkpoint compatibility</span>
         </div>
         <div class="vc-tabs">
           <button type="button" class="vc-chip is-active" data-cmd-tab="vllm">vllm serve</button>
           <button type="button" class="vc-chip" data-cmd-tab="k8s">Kubernetes YAML</button>
         </div>
+        <p class="vc-note" id="runtime-note"></p>
         <div class="vc-code-box">
           <button type="button" class="vc-copy-btn" id="vc-copy-cmd">Copy</button>
           <pre><code id="vc-cmd-output"></code></pre>
@@ -281,9 +300,9 @@
       </section>
 
       <!-- Transparent Step-by-Step Math -->
-      <section class="vc-panel">
+      <section class="vc-panel" id="math" hidden>
         <div class="vc-section-head">
-          <h2>Exact Math Behind These Numbers</h2>
+          <h2>Estimate breakdown</h2>
           <span class="vc-section-hint">Live formula walkthrough</span>
         </div>
         <ul id="vc-math-list" class="vc-math-list"></ul>
@@ -296,8 +315,8 @@
           <a href="/posts/llm-inference-metrics-ttft-tpot-throughput-goodput/">TTFT, TPOT &amp; Goodput</a>
         </div>
       </section>
-    </div>
   </div>
+  <a href="#vc-results" id="compact-fit"></a>
 </div>
 
 {{- $vramScript := resources.Get "js/vram-calculator.js" | minify | fingerprint }}

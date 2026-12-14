@@ -1,0 +1,24 @@
+<header class="header">
+  <nav class="header-nav" aria-label="Main">
+    <div class="logo">
+      <a href="{{ "" | relLangURL }}" accesskey="h">{{ site.Params.label.iconSVG | safeHTML }}{{ site.Title }}</a>
+    </div>
+    <ul id="menu" class="menu">
+      {{- range site.Menus.main }}
+      {{- if ne .Identifier "search" }}
+      <li><a href="{{ .URL | relLangURL }}" {{ if eq $.RelPermalink .URL }}aria-current="page" class="active"{{ end }}>{{ .Name }}</a></li>
+      {{- end }}
+      {{- end }}
+    </ul>
+    <div class="nav-tools">
+      <a href="{{ "search/" | relURL }}" aria-label="Search posts" accesskey="/">
+        <svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m16 16 5 5"/></svg>
+        <kbd>/</kbd>
+      </a>
+      <button id="theme-toggle" class="theme-toggle" accesskey="t" aria-label="Toggle theme">
+        <svg class="moon" viewBox="0 0 24 24"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10Z"/></svg>
+        <svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M4 20l1.5-1.5m13-13L20 4"/></svg>
+      </button>
+    </div>
+  </nav>
+</header>

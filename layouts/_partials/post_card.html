@@ -1,34 +1,21 @@
-{{- /* Shared post card for the homepage, section, and tag listings. */ -}}
-{{- $featured := .featured | default false }}
 {{- with .page }}
-<article class="post-entry home-post-entry{{ if $featured }} is-featured{{ end }}">
-  <div class="lab-card-index" aria-hidden="true">
-    <span>{{ if $featured }}<b>latest</b> · {{ end }}{{ .Date.Format "2006-01-02" }}</span>
-    <span class="lab-card-arrow">↗</span>
-  </div>
-  {{- $isHidden := (.Param "cover.hiddenInList") | default (.Param "cover.hidden") | default false }}
-  {{- partial "cover.html" (dict "cxt" . "IsSingle" false "isHidden" $isHidden) }}
-  <header class="entry-header">
-    <h2 class="entry-hint-parent">
-      {{- .Title }}
-      {{- if .Draft }}<span class="entry-hint" title="Draft">draft</span>{{ end }}
-    </h2>
-  </header>
-  {{- if (ne (.Param "hideSummary") true) }}
-  <div class="entry-content">
-    <p>{{ with .Description }}{{ . | plainify | htmlUnescape }}{{ else }}{{ .Summary | plainify | htmlUnescape }}{{ if .Truncated }}...{{ end }}{{ end }}</p>
+<article class="note">
+  {{- if and .Params.cover.image (not ((.Param "cover.hiddenInList") | default (.Param "cover.hidden") | default false)) }}
+  <div class="note-art">
+    {{- $src := .Params.cover.image }}
+    {{- with resources.Get (replaceRE "^/images/posts/" "covers/" $src) }}
+    {{- $src = (.Resize "720x webp q85").RelPermalink }}
+    {{- end }}
+    <img loading="lazy" src="{{ $src }}" alt="{{ .Params.cover.alt }}">
   </div>
   {{- end }}
-  <footer class="entry-footer">
-    {{- with .GetTerms "tags" }}
-    <ul class="home-post-tags" aria-label="Topics">
-      {{- range first 2 . }}
-      <li><a href="{{ .RelPermalink }}">#{{ .LinkTitle | lower }}</a></li>
-      {{- end }}
-    </ul>
+  <div class="note-copy">
+    <div class="note-meta"><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "02 Jan 2006" }}</time> · {{ .ReadingTime }} min read</div>
+    <h2><a href="{{ .RelPermalink }}">{{ .Title }}{{ if .Draft }} (draft){{ end }}</a></h2>
+    {{- if ne (.Param "hideSummary") true }}
+    <p>{{ .Description | default .Summary | plainify | htmlUnescape }}</p>
     {{- end }}
-    <span class="entry-reading-time"><time datetime="{{ .Date.Format "2006-01-02" }}" class="sr-only">{{ .Date | time.Format ":date_long" }}</time>{{ .ReadingTime }} min read</span>
-  </footer>
-  <a class="entry-link" aria-label="{{ .Title | plainify }}" href="{{ .Permalink }}"></a>
+    <div class="note-tags">{{ range first 3 (.GetTerms "tags") }}<a href="{{ .RelPermalink }}">#{{ .LinkTitle | lower }}</a>{{ end }}</div>
+  </div>
 </article>
 {{- end }}

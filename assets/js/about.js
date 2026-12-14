@@ -442,9 +442,9 @@
         if (running() && root.dataset.aboutBoot === 'play') {
             for (const line of boot.children) {
                 line.classList.add('is-in');
-                await context.wait(55 + Math.random() * 95);
+                await context.wait(30 + Math.random() * 50);
             }
-            await context.wait(420);
+            await context.wait(200);
             boot.classList.add('is-clearing');
             await context.wait(280);
             try {
@@ -458,7 +458,7 @@
         await runSteps(hero, context);
         skipButton.hidden = true;
         document.removeEventListener('keydown', onKey);
-        await sleep(900);
+        await sleep(200);
         hero.classList.add('is-done');
     };
 
@@ -467,7 +467,7 @@
         started.add(section);
         section.classList.add('is-live');
         await runSteps(section);
-        await sleep(900);
+        await sleep(200);
         section.classList.add('is-done');
     };
     const sections = [...page.querySelectorAll('[data-tty-section]')];

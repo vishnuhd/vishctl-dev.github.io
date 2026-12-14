@@ -1,3 +1,7 @@
+{{- if or (eq .Layout "map") (and .IsPage (eq .Section "posts")) }}
+{{- $islands := resources.Get "js/islands.js" | minify | fingerprint }}
+<script defer src="{{ $islands.RelPermalink }}"></script>
+{{- end }}
 {{- $labScript := resources.Get "js/lab.js" | minify | fingerprint }}
 <script defer src="{{ $labScript.RelPermalink }}" integrity="{{ $labScript.Data.Integrity }}"></script>
 
@@ -10,6 +14,8 @@
 
 {{- if eq .Layout "about" }}
 {{- /* Loaded after lab.js, which owns the data-motion switch this script follows. */ -}}
+{{- $arcade := resources.Get "js/arcade.js" | minify | fingerprint }}
+<script defer src="{{ $arcade.RelPermalink }}"></script>
 {{- $aboutScript := resources.Get "js/about.js" | minify | fingerprint }}
 <script defer src="{{ $aboutScript.RelPermalink }}" integrity="{{ $aboutScript.Data.Integrity }}"></script>
 {{- end }}

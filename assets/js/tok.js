@@ -95,7 +95,7 @@
         : document.querySelector('.tty-tmux, .tty-pane') ? 'about'
         : document.querySelector('.post-single .post-content') ? 'post'
         : document.getElementById('searchInput') ? 'search'
-        : document.querySelector('.home-info') ? 'home'
+        : document.querySelector('.bay') ? 'home'
         : document.querySelector('.archive-year') ? 'archive'
         : 'list';
     const QUIPS = [
@@ -113,7 +113,7 @@
         'cache hit!'
     ];
     const PAGE_QUIPS = {
-        home: ['fresh notes up there', 'pick a post, any post'],
+        home: ['psst. click the monitor on my About page.', 'click the sky. trust me.', 'that little ferry goes somewhere.', 'try find gpu in the console', 'press / to search the notes'],
         post: ['reading along with you', 'try the commands, they work'],
         about: ['that is my human', 'my human wrote all of this'],
         search: ['type something, I will grep it', 'search is O(fast)'],
@@ -229,7 +229,7 @@
     let dir = session('vishctl-tok-dir') === '-1' ? -1 : 1;
     let entering = !Number.isFinite(x);
     if (entering) {
-        x = -60;
+        x = EDGE;
         dir = 1;
     }
 

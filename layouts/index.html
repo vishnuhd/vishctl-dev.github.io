@@ -14,13 +14,13 @@
   <div>
     <h2 class="posts-section-title">{{ if $firstPage }}Latest notes{{ else }}Older notes{{ end }}</h2>
   </div>
-  <a class="lab-all-notes" href="{{ "posts/" | relURL }}">All notes <span aria-hidden="true">↗</span></a>
+  <a class="lab-all-notes" href="{{ "posts/" | relURL }}">All posts <span aria-hidden="true">→</span></a>
 </div>
 {{- end }}
 
 <div class="home-notes-grid">
-{{- range $index, $page := $paginator.Pages }}
-{{- partial "post_card.html" (dict "page" $page "featured" (and $firstPage (eq $index 0))) }}
+{{- range $paginator.Pages }}
+{{- partial "post_card.html" (dict "page" .) }}
 {{- end }}
 </div>
 

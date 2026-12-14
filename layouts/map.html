@@ -1,0 +1,47 @@
+{{ define "main" }}
+{{ $islands := partialCached "islands.html" . }}
+<div class="atlas">
+  <header>
+    <div>
+      <h1>{{ .Title }}</h1>
+      <p>Pick an island to explore the <a href="/posts/ai-infra-series-reading-order/">reading guide</a>.</p>
+    </div>
+    <div class="passport" hidden>
+      <span data-total></span>
+      <div class="stamps" aria-hidden="true">{{ range $islands }}<i></i>{{ end }}</div>
+    </div>
+  </header>
+  <div class="archipelago">
+    <nav class="chart" aria-label="Choose an island">
+      {{ with resources.Get "art/islands.png" }}
+      <img src="{{ (.Resize "1600x webp q92").RelPermalink }}" width="{{ .Width }}" height="{{ .Height }}" alt="Six islands connected by rail over a dark blue sea">
+      {{ end }}
+      {{ range $i, $island := $islands }}
+      <a class="port" href="/map/#{{ anchorize .name }}" data-island="{{ anchorize .name }}" aria-label="{{ add $i 1 }}. {{ .title }}">
+        <span><b>0{{ add $i 1 }}</b> {{ .name }}</span>
+      </a>
+      {{ end }}
+    </nav>
+    <div class="routes" aria-live="polite">
+      {{ range $i, $island := $islands }}
+      <section class="route" id="{{ anchorize .name }}">
+        <div class="route-index">Island 0{{ add $i 1 }} / 06 <span>{{ len .posts }} notes</span></div>
+        <h2>{{ .title }}</h2>
+        <p>{{ .intro }}</p>
+        <ol>
+          {{ range .posts }}
+          <li>
+            <input hidden type="checkbox" aria-label="Mark {{ .title }} as read" data-read="{{ .page.RelPermalink }}">
+            <a href="{{ .page.RelPermalink }}">{{ .title }} <small>{{ .page.ReadingTime }} min</small></a>
+          </li>
+          {{ end }}
+        </ol>
+        {{ $next := index $islands (mod (add $i 1) 6) }}
+        <a class="sail" data-island="{{ anchorize $next.name }}" href="/map/#{{ anchorize $next.name }}">{{ if eq $i 5 }}Back to{{ else }}Next{{ end }} · {{ $next.name }} →</a>
+      </section>
+      {{ end }}
+    </div>
+  </div>
+  <p class="atlas-help" hidden>Check off notes as you go. Progress stays in this browser. <button type="button">Reset progress</button></p>
+</div>
+{{ end }}

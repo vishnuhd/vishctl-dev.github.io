@@ -5,10 +5,10 @@ body:has(.post-single .post-content) {
     --pattern-glow: rgba(47, 182, 146, 0.035);
 }
 
-.post-single { --code-block-bg: #101c25; }
-.post-single > .post-header { margin: 16px 0 22px; padding: 24px 0 0; }
+.post-single { --code-block-bg: #151623; }
+.post-single > .post-header { margin: 4px 0 22px; padding: 0; }
 .post-header .breadcrumbs { margin-bottom: 17px; font-size: 12.5px; }
-.post-header .post-title { font-size: clamp(32px, 4.1vw, 48px); line-height: 1.14; letter-spacing: -0.045em; text-wrap: pretty; }
+.post-header .post-title { font-size: clamp(32px, 4.1vw, 48px); line-height: 1.14; letter-spacing: -0.035em; text-wrap: balance; font-weight: 600; }
 .post-header .post-description { font-size: 17px; line-height: 1.75; color: var(--secondary); }
 .post-header .post-meta {
     margin-top: 22px;
@@ -51,8 +51,8 @@ body:has(.post-single .post-content) {
 .post-content blockquote { background: var(--card-surface); font-size: 0.95em; }
 
 /* A static toolbar makes Copy available to touch and keyboard users too. */
-.post-content .highlight:not(table) { border: 1px solid #30434f; box-shadow: none; border-radius: 9px; overflow: hidden; }
-.post-code-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 8px 14px; border-bottom: 1px solid #30434f; background: #172731; }
+.post-content .highlight:not(table) { border: 1px solid #373847; box-shadow: none; border-radius: 9px; overflow: hidden; }
+.post-code-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 8px 14px; border-bottom: 1px solid #373847; background: #202231; }
 .post-code-language { color: #acc2ce; font-family: var(--font-family-code); font-size: 11.5px; letter-spacing: 0.08em; text-transform: uppercase; }
 .post-single .post-content .copy-code {
     display: block;
@@ -61,28 +61,28 @@ body:has(.post-single .post-content) {
     min-height: 30px;
     border: 1px solid #3d5765;
     border-radius: 4px;
-    background: #101c25;
-    color: #a0ebce;
+    background: #151623;
+    color: #ffc1a4;
     font-family: var(--font-family-code);
     font-size: 12px;
     cursor: pointer;
     transition: border-color 160ms ease, background-color 160ms ease;
 }
-.post-single .copy-code:hover { border-color: #66e3b4; background: #213a3b; }
-.post-single .copy-code:focus-visible { outline-color: #66e3b4; }
-.post-content pre { scrollbar-width: thin; scrollbar-color: #46616e #101c25; }
+.post-single .copy-code:hover { border-color: #ffab82; background: #343044; }
+.post-single .copy-code:focus-visible { outline-color: #ffab82; }
+.post-content pre { scrollbar-width: thin; scrollbar-color: #46616e #151623; }
 .post-content pre code {
     font-size: 13px;
     line-height: 1.75;
     border-radius: 0;
     color: #d6e1e8;
     scrollbar-width: thin;
-    scrollbar-color: #46616e #101c25;
+    scrollbar-color: #46616e #151623;
 }
 .post-content .highlight pre.chroma code { padding-block: 16px; }
 .post-content .highlight pre.chroma .line .cl, .post-content .chroma .ln { padding-inline: 16px; }
 .post-content .chroma :is(.c,.ch,.cm,.c1,.cs,.cp,.cpf,.sd,.sh) { color: #99adb9; }
-.post-content pre :focus-visible { outline-color: #66e3b4; outline-offset: -3px; }
+.post-content pre :focus-visible { outline-color: #ffab82; outline-offset: -3px; }
 .post-content .table-scroll { width: 100%; max-width: 100%; margin: 1.75rem 0; overflow-x: auto; border: 1px solid var(--card-border); border-radius: 10px; background: color-mix(in srgb, var(--card-surface) 96%, transparent); box-shadow: 0 8px 24px -12px rgba(0, 0, 0, 0.3); scrollbar-width: thin; scrollbar-color: var(--secondary) var(--card-surface); }
 .post-content .table-scroll table:not(.highlighttable, .highlight table) { display: table; width: 100%; min-width: 100%; max-width: none; margin: 0; overflow: visible; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
 .post-content table:not(.highlighttable, .highlight table) th { background: color-mix(in srgb, var(--card-surface) 96%, var(--accent)); }
@@ -100,7 +100,7 @@ body:has(.post-single .post-content) {
 .post-reading-progress span { display: block; width: 100%; height: 100%; background: var(--accent); transform: scaleX(0); transform-origin: left; transition: transform 100ms linear; }
 .post-toc-progress span { width: 100%; transform: scaleX(0); transform-origin: left; transition: transform 100ms linear; }
 .post-toc [hidden] { display: none; }
-.post-toc { background: var(--card-surface); box-shadow: none; }
+.post-toc { background: transparent; box-shadow: none; border: none; padding: 0; }
 .post-toc-heading { font-size: 12px; letter-spacing: 0.06em; }
 .post-toc-list a { font-size: 13px; line-height: 1.55; font-weight: 400; }
 .post-toc-list a.is-active { background: color-mix(in srgb, var(--accent) 9%, transparent); }

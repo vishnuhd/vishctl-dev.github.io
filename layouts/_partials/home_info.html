@@ -1,70 +1,42 @@
-{{- /* Use the current partial directory so Hugo's watcher preserves the override. */ -}}
-{{- with site.Params.homeInfoParams }}
-{{- $notes := where site.RegularPages "Type" "in" site.Params.mainSections }}
-{{- $tags := site.Taxonomies.tags }}
-<section class="first-entry home-info lab-hero" aria-labelledby="home-title">
-    <div class="lab-intro">
-        <header class="entry-header">
-            <h1 id="home-title"><span>Infrastructure.</span> <span>Local AI.</span> <span class="lab-title-accent">Learning by doing.</span></h1>
-        </header>
-        <div class="entry-content md-content">
-            {{ .Content | $.Page.RenderString (dict "display" "block") }}
-        </div>
-        <div class="lab-actions">
-            <a class="lab-button lab-button-primary" href="#latest-notes">Read the latest <span aria-hidden="true">↓</span></a>
-            <a class="lab-button lab-button-secondary" href="{{ "search/" | relURL }}">Search <kbd title="Press / anywhere to search">/</kbd></a>
-        </div>
-        <div class="lab-socials">
-            {{ partial "social_icons.html" (dict "align" site.Params.homeInfoParams.AlignSocialIconsTo) }}
-            <span class="lab-location">Singapore · UTC+8</span>
-        </div>
+<section class="bay" aria-labelledby="home-title">
+  {{ with resources.Get "art/bay.png" }}
+  <img class="skyline" alt="" fetchpriority="high" src="{{ (.Resize "1920x webp q90").RelPermalink }}">
+  {{ end }}
+  {{ partial "harbour.html" . }}
+  <div class="stars" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="bay-intro">
+    <h1 id="home-title">
+      <span class="sr-only">vishctl</span>
+      <svg viewBox="0 0 53 9" aria-hidden="true" fill="currentColor" shape-rendering="crispEdges">
+        <path d="M0 3h2v4h2V3h2v4H5v1H4v1H2V8H1V7H0zM8 0h2v2H8zM7 3h3v5h1v1H7V8h1V4H7zM13 3h5v1h-4v1h3v1h1v2h-1v1h-5V8h4V7h-3V6h-1V4h1zM19 0h2v3h3v1h1v5h-2V5h-2v4h-2zM27 3h4v1h1v1h-2V4h-2v4h2V7h2v1h-1v1h-4V8h-1V4h1zM34 1h2v2h2v1h-2v4h2v1h-3V8h-1V4h-1V3h1zM39 0h3v8h2v1h-5V8h1V1h-1z"/>
+        <path class="pixel-cursor" fill="#ff996f" d="M46 7h7v2h-7z"/>
+      </svg>
+    </h1>
+    <p>{{ site.Params.homeInfoParams.Content | markdownify }}</p>
+    <div class="bay-links">
+      <a class="launch" href="/about/#shell" data-console title="Open console (backtick)">
+        {{ site.Params.label.iconSVG | safeHTML }} Open console
+      </a>
+      {{ partial "social_icons.html" (dict "align" "left") }}
     </div>
-
-    <aside class="lab-terminal" aria-label="Latest notes, as terminal output" data-visible="true">
-        <div class="lab-terminal-bar">
-            <span class="lab-window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-            <span>vishnu@lab: ~</span>
-            <span class="lab-terminal-shell">zsh</span>
-        </div>
-        <div class="lab-terminal-body">
-            {{- $cmd := "vishctl get notes --sort-by=-date" }}
-            <p class="lab-command"><span aria-hidden="true">❯</span> <span class="lab-typed" style="--chars: {{ len $cmd }}">{{ $cmd }}</span></p>
-            <table class="lab-table">
-                <thead><tr><th scope="col">NAME</th><th scope="col">TOPIC</th><th scope="col">AGE</th></tr></thead>
-                <tbody>
-                    {{- range $i, $p := first 4 $notes }}
-                    <tr style="--row: {{ $i }}">
-                        <td><a href="{{ $p.RelPermalink }}" title="{{ $p.Title }}">{{ $p.File.ContentBaseName }}</a></td>
-                        <td>{{ with complement (slice "ai") ($p.Params.tags | default slice) }}{{ index . 0 | lower }}{{ else }}-{{ end }}</td>
-                        <td><time datetime="{{ $p.Date.Format "2006-01-02T15:04:05Z07:00" }}" data-age>{{ $p.Date.Format "01-02" }}</time></td>
-                    </tr>
-                    {{- end }}
-                </tbody>
-            </table>
-            {{- $cmd2 := "vishctl config view --minify" }}
-            <p class="lab-command lab-command-next"><span aria-hidden="true">❯</span> <span class="lab-typed lab-typed-late" style="--chars: {{ len $cmd2 }}">{{ $cmd2 }}</span></p>
-            <dl class="lab-output">
-                <div><dt>role:</dt><dd>platform engineer</dd></div>
-                <div><dt>stack:</dt><dd>[kubernetes, gpus, local-llms]</dd></div>
-                <div><dt>mode:</dt><dd>build it, break it, write it up</dd></div>
-            </dl>
-            <p class="lab-command lab-command-next"><span aria-hidden="true">❯</span> <span class="lab-cursor" aria-hidden="true"></span></p>
-        </div>
-        <div class="lab-terminal-footer">
-            <span>{{ len $notes }} notes · {{ len $tags }} topics</span>
-            <span>~/vishctl.dev</span>
-        </div>
-    </aside>
+  </div>
+  <span class="bay-time"><svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5 1h6v1h2v2h1v5h-2v2h-1v2H9v2H7v-2H5v-2H4V9H2V4h1V2h2zm1 3v4h4V4z"/></svg>Singapore <time data-sgt>UTC+8</time></span>
 </section>
-<div class="lab-index-bar">
-    <span class="lab-index-label"><span aria-hidden="true">⌘</span> Jump to</span>
-    <nav aria-label="Popular topics">
-        {{- range $tag := slice "kubernetes" "local-llm" "ai-infra" "gpu" }}
-        {{- with $tags.Get $tag }}
-        <a href="{{ .Page.RelPermalink }}">#{{ $tag }} <span class="lab-index-count">{{ len . }}</span></a>
-        {{- end }}
-        {{- end }}
-        <a href="{{ "tags/" | relURL }}">all topics <span aria-hidden="true">↗</span></a>
-    </nav>
-</div>
-{{- end -}}
+<dialog class="console lab-terminal" aria-label="Site console">
+  <header class="lab-terminal-bar">
+    <span class="lab-window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+    vishnu@lab: ~/notes
+    <button type="button" aria-label="Close console">esc ×</button>
+  </header>
+  <div class="console-output" role="log" aria-live="polite"></div>
+  <form autocomplete="off">
+    <label for="command">vishctl ❯</label>
+    <input id="command" autocomplete="off" spellcheck="false" autocapitalize="off" maxlength="120" autofocus>
+  </form>
+  <div class="console-keys">
+    {{ range slice "help" "ls" "random" "map" "rain" "whoami" "tok" "clear" }}<button type="button">{{ . }}</button>{{ end }}
+  </div>
+  <template>{{ range where site.RegularPages "Type" "in" site.Params.mainSections }}<a href="{{ .RelPermalink }}">{{ .Title }}</a>{{ end }}</template>
+</dialog>
+{{ $script := resources.Get "js/bay.js" | minify | fingerprint }}
+<script defer src="{{ $script.RelPermalink }}"></script>

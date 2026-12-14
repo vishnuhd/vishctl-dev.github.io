@@ -28,7 +28,17 @@
 
   <section class="tty-pane tty-hero" id="whoami" data-tty-section data-tty-hero aria-labelledby="about-title">
     {{- partial "tty_bar.html" (dict "title" "vishnu@lab: ~/about" "note" "zsh" "skip" true) }}
-    <canvas class="tty-rain" aria-hidden="true"></canvas>
+    <div class="desk-layout">
+    <div class="desk-scene">
+      {{ with resources.Get "art/desk.png" }}
+      <img src="{{ (.Resize "960x webp q90").RelPermalink }}" alt="A vintage computer overlooking Marina Bay at dusk" width="960" height="960">
+      {{ end }}
+      <button type="button" class="workstation" hidden aria-label="Play Tok Jump. Tap or press space to jump over bugs. Escape to stop.">
+        <canvas class="tty-rain" aria-hidden="true"></canvas>
+        <canvas class="arcade" width="144" height="96" aria-hidden="true"></canvas>
+        <span class="sr-only" role="status"></span>
+      </button>
+    </div>
     <div class="tty-hero-body">
       <div class="tty-boot" aria-hidden="true">
         <p>vishctl-os {{ $years }}.0 (singapore-1) tty1</p>
@@ -42,29 +52,22 @@
         <p>lab login: vishnu (automatic login)</p>
       </div>
 
-      <p class="tty-cmd"><span class="tty-ps1" aria-hidden="true">❯</span><span data-tty-type>vishctl whoami --verbose</span></p>
+      <p class="tty-cmd"><span class="tty-ps1" aria-hidden="true">❯</span><span data-tty-type data-tty-speed="15">vishctl whoami --verbose</span></p>
       <pre class="tty-banner" aria-hidden="true" data-tty-line data-tty-fx="decode" data-tty-delay="420">██╗   ██╗██╗███████╗██╗  ██╗███╗   ██╗██╗   ██╗
 ██║   ██║██║██╔════╝██║  ██║████╗  ██║██║   ██║
 ██║   ██║██║███████╗███████║██╔██╗ ██║██║   ██║
 ╚██╗ ██╔╝██║╚════██║██╔══██║██║╚██╗██║██║   ██║
  ╚████╔╝ ██║███████║██║  ██║██║ ╚████║╚██████╔╝
   ╚═══╝  ╚═╝╚══════╝╚═╝  ╚═╝╚═╝  ╚═══╝ ╚═════╝ </pre>
-      <h1 class="tty-h1" id="about-title" data-tty-type data-tty-speed="17">I build and run the <em>platforms</em> other teams ship on.</h1>
+      <h1 class="tty-h1" id="about-title" data-tty-type data-tty-speed="10">I build and run the <em>platforms</em> other teams ship on.</h1>
 
       <div class="tty-fetch">
-        <pre class="tty-logo" aria-hidden="true" data-tty-line>██╗
-╚██╗
- ╚██╗
- ██╔╝
-██╔╝ <span class="tty-logo-cursor">███████╗</span>
-╚═╝  <span class="tty-logo-cursor">╚══════╝</span></pre>
         <div>
-          <p class="tty-fetch-title" data-tty-line><b>vishnu</b>@<b>lab</b></p>
           <dl class="tty-kv">
             <div data-tty-line><dt>user</dt><dd>Vishnu Hari Dadhich</dd></div>
             <div data-tty-line><dt>role</dt><dd>Lead, DevOps &amp; Platform @ Material+</dd></div>
-            <div data-tty-line><dt>host</dt><dd>Singapore (UTC+8)<span class="tty-clock-wrap" hidden> · <span data-tty-clock></span> SGT</span></dd></div>
-            <div data-tty-line><dt>uptime</dt><dd><span data-tty-uptime>{{ $years }}+ years</span> in infrastructure</dd></div>
+            <div data-tty-line><dt>host</dt><dd>Singapore (UTC+8)<span class="tty-clock-wrap" hidden> · <span data-tty-clock></span></span></dd></div>
+            <div data-tty-line><dt>uptime</dt><dd><span data-tty-uptime>{{ $years }}+ years</span></dd></div>
             <div data-tty-line><dt>focus</dt><dd>kubernetes · cloud · gpus</dd></div>
             <div data-tty-line><dt>sectors</dt><dd>telecom · government · enterprise</dd></div>
           </dl>
@@ -72,17 +75,13 @@
         </div>
       </div>
 
-      <p class="tty-cmd tty-cmd-next"><span class="tty-ps1" aria-hidden="true">❯</span><span data-tty-type>cat README.md</span></p>
-      <p class="tty-lead" data-tty-line>
-        I’m Vishnu, a DevOps and platform lead based in Singapore. Since 2017 I’ve designed,
-        automated, and operated infrastructure for telecom, government, and enterprise teams:
-        Kubernetes, public and private cloud, and more recently GPU clusters for AI inference.
-      </p>
+      <p class="tty-lead" hidden>I’m Vishnu, a DevOps and platform lead in Singapore. Since 2017 I’ve worked on Kubernetes, public and private cloud, and GPU clusters for AI inference.</p>
       <div class="tty-actions" data-tty-line>
         <a class="tty-button tty-button-primary" href="#work">./selected-work</a>
         <a class="tty-button" href="mailto:vishnuharidadhich@gmail.com">mail vishnu</a>
         <a class="tty-button" href="#shell">open shell <span class="tty-cursor" aria-hidden="true"></span></a>
       </div>
+    </div>
     </div>
   </section>
 
@@ -124,7 +123,7 @@
     {{- partial "tty_bar.html" (dict "title" "2:work" "note" "kubectl") }}
     <div class="tty-body">
       <p class="tty-cmd"><span class="tty-ps1" aria-hidden="true">❯</span><span data-tty-type>kubectl get projects -n career -o wide</span></p>
-      <h2 class="tty-h2" id="work-title" data-tty-line><span data-tty-fx="decode">Some of the systems I have worked on</span></h2>
+      <h2 class="tty-h2" id="work-title" data-tty-line><span data-tty-fx="decode">Selected systems</span></h2>
       <div class="tty-work-grid">
         <article class="tty-work" data-tty-line>
           <h3>Kubernetes for a 5G core</h3>

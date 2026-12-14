@@ -5,23 +5,23 @@
 body:has(.tty-page) .top-link { display: none; }
 
 .tty-page {
-    --t-bg: #0d1820;
-    --t-bar: #13212b;
-    --t-well: #0a131a;
-    --t-line: #283b46;
-    --t-border: #324950;
+    --t-bg: #131420;
+    --t-bar: #1d1e2d;
+    --t-well: #10111b;
+    --t-line: #313241;
+    --t-border: #393a4b;
     --t-text: #c6d4dd;
-    --t-bright: #edf5f9;
-    --t-dim: #8298a6;
+    --t-bright: #fff5e9;
+    --t-dim: #a7a6b9;
     --t-mint: #66e3b4;
-    --t-cyan: #7fc9e8;
+    --t-cyan: #ffad83;
     --t-violet: #a78bfa;
     --t-amber: #edc16b;
     --t-red: #ee817e;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: 26px;
-    padding: 30px 0 8px;
+    padding: 4px 0 8px;
     color: var(--t-text);
     font-family: var(--font-family-code);
     font-size: 13.5px;
@@ -79,7 +79,6 @@ body:has(.tty-page) .top-link { display: none; }
 
 /* Hero */
 .tty-hero-body { padding-bottom: 32px; }
-.tty-rain { position: absolute; inset: 42px 0 0; z-index: 0; width: 100%; height: calc(100% - 42px); opacity: 0.5; pointer-events: none; -webkit-mask-image: linear-gradient(90deg, transparent 34%, #000 96%); mask-image: linear-gradient(90deg, transparent 34%, #000 96%); }
 .tty-boot { position: absolute; inset: 0; z-index: 4; display: none; padding: 22px 26px; background: var(--t-bg); color: var(--t-text); font-size: 13px; clip-path: inset(0); }
 .tty-boot p { white-space: pre-wrap; }
 .tty-boot p:first-child, .tty-boot p:last-child { color: var(--t-dim); }
@@ -99,7 +98,6 @@ body:has(.tty-page) .top-link { display: none; }
 .tty-h1 { max-width: 23ch; color: var(--t-bright); font-size: clamp(24px, 3.7vw, 41px); font-weight: 600; line-height: 1.2; letter-spacing: -0.04em; }
 .tty-h1 em { color: var(--t-mint); font-style: normal; }
 .tty-fetch { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 30px; margin-top: 26px; }
-.tty-logo { color: var(--t-mint); font-size: 14px; line-height: 1.2; white-space: pre; }
 .tty-fetch-title { margin-bottom: 3px; padding-bottom: 5px; border-bottom: 1px dashed var(--t-line); color: var(--t-text); width: max-content; }
 .tty-fetch-title b { color: var(--t-mint); font-weight: 600; }
 .tty-kv { display: grid; gap: 2px; }
@@ -251,7 +249,7 @@ body:has(.tty-page) .top-link { display: none; }
 .tty-shell-suggest button:hover { border-color: var(--t-mint); color: var(--t-mint); }
 
 /* tmux status line: sticks to the bottom of the viewport while the page is in view. */
-.tty-tmux { position: sticky; bottom: 10px; z-index: 20; display: flex; align-items: stretch; overflow: hidden; border: 1px solid var(--t-border); border-radius: 7px; background: rgba(13, 24, 32, 0.94); box-shadow: 0 12px 40px -18px rgba(0, 0, 0, 0.8); color: var(--t-dim); font-size: 12px; line-height: 1.5; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.tty-tmux { position: sticky; bottom: 10px; z-index: 20; display: flex; align-items: stretch; overflow: hidden; border: 1px solid var(--t-border); border-radius: 7px; background: rgba(19, 20, 32, 0.94); box-shadow: 0 12px 40px -18px rgba(0, 0, 0, 0.8); color: var(--t-dim); font-size: 12px; line-height: 1.5; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
 .tty-tmux::after { content: ""; position: absolute; left: 0; bottom: 0; width: 100%; height: 2px; background: var(--t-mint); transform: scaleX(var(--tty-progress, 0)); transform-origin: left; }
 .tty-tmux-session { flex-shrink: 0; padding: 6px 10px; background: var(--t-mint); color: #082a20; font-weight: 600; }
 .tty-tmux ol { display: flex; flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; }
@@ -293,9 +291,7 @@ body:has(.tty-page) .top-link { display: none; }
     .tty-page { gap: 20px; padding-top: 20px; font-size: 13px; }
     .tty-body, .tty-hero-body, .tty-boot { padding: 18px 16px 22px; }
     .tty-work-grid { grid-template-columns: 1fr; }
-    .tty-rain { opacity: 0.28; -webkit-mask-image: linear-gradient(180deg, transparent 20%, #000 100%); mask-image: linear-gradient(180deg, transparent 20%, #000 100%); }
     .tty-fetch { grid-template-columns: minmax(0, 1fr); }
-    .tty-logo { display: none; }
     .tty-man div p { padding-left: 3ch; }
     .tty-man-head span:nth-child(2) { display: none; }
     .tty-tree > li { grid-template-columns: 4ch minmax(0, 1fr); row-gap: 6px; padding: 7px 0; }
@@ -318,4 +314,63 @@ body:has(.tty-page) .top-link { display: none; }
     .tty-bar { gap: 12px; padding-inline: 14px; }
     .tty-commit { padding-left: 24px; }
     .tty-button { padding-inline: 13px; }
+}
+
+/* The monitor glass sits inside the bezel painted in desk.png. */
+.desk-layout { display: grid; grid-template-columns: 53% 47%; align-items: center; }
+.desk-scene { grid-column: 2; grid-row: 1; position: relative; }
+.desk-scene img { display: block; width: 100%; height: auto; }
+.desk-scene::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(90deg,var(--t-bg),transparent 16%),
+                linear-gradient(0deg,var(--t-bg),transparent 6%),
+                linear-gradient(180deg,var(--t-bg),transparent 6%);
+}
+.workstation {
+    position: absolute;
+    inset: 37.8% auto auto 31.2%;
+    width: 35.4%;
+    height: 25.4%;
+    overflow: hidden;
+    border-radius: 18%;
+    touch-action: manipulation;
+    cursor: pointer;
+}
+.workstation:is(:hover,:focus-visible) { box-shadow: 0 0 18px #59ffc967; outline: 2px solid var(--t-mint); }
+.workstation canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.tty-rain { opacity: .2; }
+.arcade { image-rendering: pixelated; }
+.tty-hero-body { min-width: 0; padding: 30px; }
+.tty-hero .tty-banner { font-size: min(1.6vw,16px); color: var(--t-cyan); line-height: 1.06; }
+.tty-hero .tty-h1 { font: 600 clamp(24px,2.5vw,34px)/1.14 var(--font-family-base); max-width: 26ch; }
+.tty-fetch { display: block; margin-top: 22px; }
+
+.tty-button { border-radius: 4px; }
+.tty-pane:not(.tty-hero) { border-radius: 0; border-inline: none; border-bottom: none; background: var(--t-bg); }
+.tty-pane:not(.tty-hero) .tty-dots { display: none; }
+.tty-pane:not(.tty-hero) .tty-bar-title { color: var(--t-cyan); }
+.tty-work p, .tty-diff li, .tty-man div p, .tty-prose { font: 16px/1.6 var(--font-family-base); }
+@media (max-width: 900px) {
+    .desk-layout { grid-template-columns: 56% 44%; }
+    .tty-hero-body { padding: 20px 16px; }
+    .tty-actions { gap: 8px; }
+    .tty-button { padding: 8px 10px; }
+}
+@media (max-width: 760px) {
+    .desk-layout { display: flex; flex-direction: column; }
+    .tty-hero-body { width: 100%; }
+    .tty-hero .tty-banner { font-size: min(2.65vw,16px); }
+    .desk-scene { width: min(100%,440px); order: 2; }
+    .desk-scene::after { background: linear-gradient(180deg,var(--t-bg),transparent 10%); }
+    .tty-h1 { text-wrap: balance; }
+}
+@media (max-width: 520px) {
+    .tty-kv { font-size: 12px; }
+    .tty-kv > div { grid-template-columns: 7ch 1fr; gap: 6px; }
+    .tty-hero .tty-actions { gap: 6px; font-size: 11px; }
+    .tty-hero .tty-button { padding: 8px 7px; font-size: inherit; }
+    .tty-hero .tty-cursor { display: none; }
 }

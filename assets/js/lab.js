@@ -2,7 +2,7 @@
     const root = document.documentElement;
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const motionButtons = document.querySelectorAll('[data-motion-toggle]');
-    const revealTargets = document.querySelectorAll('.home-post-entry, .post-single > .post-header, .post-single > .entry-cover, .post-content > figure');
+    const revealTargets = document.querySelectorAll('.post-single > .post-header, .post-single > .entry-cover, .post-content > figure');
     const revealed = new WeakSet();
     const animations = new Set();
     let preference = 'running';
@@ -91,19 +91,6 @@
         terminalObserver?.observe(terminal);
     });
 
-    // kubectl-style AGE column, computed in the browser so a static build never goes stale.
-    document.querySelectorAll('time[data-age]').forEach((element) => {
-        const then = Date.parse(element.getAttribute('datetime'));
-        if (Number.isNaN(then)) return;
-        const minutes = Math.max(0, (Date.now() - then) / 60000);
-        const days = Math.floor(minutes / 1440);
-        let age = `${Math.floor(minutes)}m`;
-        if (days >= 365) age = `${Math.floor(days / 365)}y`;
-        else if (days >= 1) age = `${days}d`;
-        else if (minutes >= 60) age = `${Math.floor(minutes / 60)}h`;
-        element.textContent = age;
-    });
-
     document.querySelectorAll('[data-404-path]').forEach((element) => {
         element.textContent = decodeURIComponent(location.pathname);
     });
@@ -120,7 +107,7 @@
             input.select();
             return;
         }
-        const searchLink = document.querySelector('#menu a[href*="/search"]');
+        const searchLink = document.querySelector('.nav-tools a');
         window.location.href = searchLink ? searchLink.href : '/search/';
     });
 })();

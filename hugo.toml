@@ -35,8 +35,7 @@ enableRobotsTXT = true
     apple_touch_icon = "/apple-touch-icon.png"
 
   [params.homeInfoParams]
-    Title = "Practical notes on infrastructure and local AI"
-    Content = "I’m Vishnu, a platform engineer in Singapore. These are my notes from building and breaking things: Kubernetes clusters, GPU nodes, and models running on my own hardware. Most posts include the exact commands I ran. [More about me →](/about/)"
+    Content = "I’m [Vishnu](/about/), a platform engineer in Singapore.  \nThese are my notes on Kubernetes, GPUs, and running AI on my own hardware."
 
   [[params.socialIcons]]
     name = "linkedin"
@@ -105,3 +104,17 @@ enableRobotsTXT = true
 
 [outputs]
   home = ["HTML", "RSS", "JSON"]
+
+# Let Hugo generate small WebP previews from the original article artwork.
+[[module.mounts]]
+  source = "assets"
+  target = "assets"
+[[module.mounts]]
+  source = "static/images/posts"
+  target = "assets/covers"
+
+[[menu.main]]
+  identifier = "map"
+  name = "Map"
+  url = "/map/"
+  weight = 12

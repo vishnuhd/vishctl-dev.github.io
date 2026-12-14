@@ -1,0 +1,16 @@
+{{- if eq .Section "posts" }}
+{{- $islands := partialCached "islands.html" . }}
+{{- range $i, $island := $islands }}
+  {{- range $j, $post := .posts }}
+    {{- if eq $.RelPermalink .page.RelPermalink }}
+    <nav class="return-map" aria-label="AI infrastructure reading guide">
+      <a href="/map/#{{ anchorize $island.name }}">← Island 0{{ add $i 1 }} · {{ $island.name }}</a>
+      <label hidden><input type="checkbox" data-read="{{ $.RelPermalink }}"> Mark as read</label>
+      {{- with index $island.posts (add $j 1) }}
+      <a href="{{ .page.RelPermalink }}">Next · {{ .title }} →</a>
+      {{- end }}
+    </nav>
+    {{- end }}
+  {{- end }}
+{{- end }}
+{{- end }}
