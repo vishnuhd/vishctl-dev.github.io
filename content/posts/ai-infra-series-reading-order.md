@@ -1,7 +1,7 @@
 ---
 title: "The AI Infra Series: A Map and a Reading Order"
-date: 2026-10-13T02:51:00+08:00
-draft: true
+date: 2026-12-14T10:07:00+08:00
+draft: false
 author: "Vishnu"
 description: "A one-page map of every AI infrastructure post on this blog: what each one covers in a sentence, the order to read them in, and four shortcuts depending on whether you run a laptop, a cluster, an app, or an on-call rotation."
 series: ["AI Infra"]
